@@ -1,0 +1,1154 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 学习与科研笔记</title>
+<meta name="description" content="从九个像素到矩阵运算，用五组交互实验理解机器学习。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23524bea'/%3E%3Cpath d='M6 19l12 6 12-6M6 24l12 6 12-6M6 13l12-6 12 6-12 6Z' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<style data-lesson>
+*{box-sizing:border-box}
+:root{--blue:#504ce6;--dark:#181d33;--mid:#54617b;--quiet:#65718b;--line:#e3e7f1;--soft:#f6f7fc;--light:#ebedff;--orange:#ef622d;--rail:246px;--font-size-base:16px;--foreground:var(--dark);--background:#fff;--muted:#f0f3fa;--muted-foreground:#616985;--viz-series-1:#524def;--viz-series-2:#eb6729;--viz-series-6:#10bac7;--popover:white;--popover-foreground:var(--dark);--border:#e1e6f2;font-family:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--dark);background:#fff;font-synthesis:none;-webkit-font-smoothing:antialiased}
+body,h1,h2,h3,p,figure{margin:0}
+button,input,select{font:inherit;color:inherit}
+button,a,input,select{touch-action:manipulation}
+a{color:inherit;text-decoration:none}
+button{background:none;padding:0;border:none;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+button:not(:disabled),a,input{transition:background .16s,color .16s,box-shadow .16s}
+:focus-visible{outline:3px solid #8f8aff;outline-offset:3px}
+[hidden]{display:none!important}
+button,.flex,.ic,a.link,.brand{display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button,.link{font-size:.9rem;font-weight:500;line-height:1.4}
+.ic{width:19px;height:19px;flex:none;vertical-align:middle}
+.ic svg{width:100%;height:100%}
+.muted,.text-muted,.text-small{color:var(--quiet);font-size:.875rem}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.num,.tabular-nums,.math,output{font-variant-numeric:tabular-nums}
+.btn,.link{padding:9px 14px;border-radius:9px;border:1px solid #dce1ed;background:white;color:#404b64}
+.btn:hover:not(:disabled),.link:hover{border-color:#aaaaf4;color:var(--blue);background:#f7f7ff}
+.btn[aria-pressed=true],.btn.active{background:var(--light);color:var(--blue);border-color:#d4d5ff}
+.btn.primary,.btn-primary,.btn.primary:hover:not(:disabled){background:var(--blue);color:white;border-color:var(--blue)}
+.btn.primary:hover:not(:disabled){background:#403ac9}
+.smallbtn{border-radius:8px;padding:7px;color:var(--mid)}
+.smallbtn:hover,.plain:hover{color:var(--blue);background:var(--soft)}
+.plain{color:var(--mid);padding:6px;border-radius:6px}
+aside{width:var(--rail);height:100dvh;position:fixed;inset:0 auto 0 0;overflow-y:auto;background:#f7f8fc;border-right:1px solid var(--line);padding:0 16px 22px;display:flex;flex-direction:column;z-index:9}
+.brand{justify-content:flex-start;font-weight:700;font-size:1.07rem;gap:10px;letter-spacing:-.03em}
+aside .brand{padding:27px 5px 24px}
+.brand>svg{flex:none}
+.find{justify-content:flex-start;background:#fff;border:1px solid #dfe3ee;color:var(--quiet);border-radius:10px;padding:10px 11px;box-shadow:0 1px 3px #24325105}
+.find:hover{border-color:#c4c7ee}
+.find kbd{font-size:.78rem;margin-left:auto;font-family:inherit;letter-spacing:1px}
+.group{margin:30px 10px 11px;color:var(--quiet);font-size:.82rem;font-weight:500;letter-spacing:.06em}
+nav{display:grid;gap:6px}
+.sideitem{display:flex;align-items:center;justify-content:flex-start;border-radius:9px;padding:13px 11px;gap:12px;font-weight:500;font-size:.95rem;color:#49536b;line-height:1.4}
+.sideitem:hover{background:#edeff7}
+.sideitem.active{background:#e8eaff;color:#4944db;font-weight:600}
+.sideitem .tick{margin-left:auto;color:var(--blue);display:flex}
+.sideitem .tick .ic{width:16px;height:16px}
+.sideitem .count{margin-left:auto;font-size:.84rem}
+.sidefooter{margin-top:auto;padding:46px 9px 0}
+.sidefooter>div{display:flex;justify-content:space-between;align-items:center;font-size:.86rem;color:var(--mid)}
+.progress{width:100%;height:6px;background:#e3e6f3;border-radius:8px;margin-top:11px;overflow:hidden}
+.progress span{height:100%;display:block;background:var(--blue);border-radius:8px;transition:width .3s}
+main{margin-left:var(--rail)}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;height:74px;border-bottom:1px solid var(--line);padding:0 clamp(24px,4.6vw,88px)}
+.crumb{display:flex;align-items:center;gap:13px;color:var(--quiet);font-size:.9rem}
+.crumb>span:last-child{color:#354057}
+.actions{display:flex;align-items:center;gap:14px}
+.actions .line{height:18px;width:1px;background:var(--line)}
+.marked,.marked:hover{color:var(--blue)}
+.marked .ic svg{fill:#dddfff}
+#mobile,#shade{display:none}
+.wrap{width:calc(100% - clamp(48px,9.2vw,176px));max-width:1150px;margin:auto;padding:34px 0 70px}
+h1{font-size:clamp(1.85rem,2.68vw,2.36rem);font-weight:700;line-height:1.35;letter-spacing:-.035em}
+.lead{margin-top:9px;color:var(--mid);font-size:1rem;line-height:1.75}
+.tabs{display:flex;gap:30px;margin-top:21px;border-bottom:1px solid var(--line)}
+.tabs button{position:relative;font-size:.95rem;padding:11px 1px 14px;gap:8px;color:#606a80;white-space:nowrap}
+.tabs .ic{width:18px;height:18px}
+.tabs button[aria-selected=true]{color:var(--blue);font-weight:600}
+.tabs button[aria-selected=true]:after{position:absolute;bottom:-1px;content:"";height:3px;background:var(--blue);border-radius:2px;left:0;right:0}
+.tabs button:hover{color:var(--blue)}
+#body{margin-top:24px}
+.board{border:1px solid #dde2ef;border-radius:18px;overflow:hidden;box-shadow:0 4px 18px #18215405;background:white}
+.general{padding:clamp(18px,3vw,34px)}
+.board h2,.article h2,.explain h2,dialog h2{font-size:1.15rem;letter-spacing:-.01em}
+.general h2{margin-bottom:18px}
+.general h3{font-size:1rem;font-weight:550}
+.viz-controls,.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.general .buttons{margin:18px 0}
+.general .btn{min-height:39px}
+.explain{margin:26px 0;padding-bottom:20px}
+.explain h2,.drawer-title{display:flex;align-items:center;gap:9px}
+.explain h2 .ic{color:var(--blue);width:21px;height:21px}
+.explain p,.article p,dialog p,.quiz p,.general p{color:#414d66;line-height:1.85;font-size:1rem;overflow-wrap:anywhere}
+.explain p{margin:11px 0}
+.jump{color:var(--blue);font-weight:550;border-bottom:1px solid transparent}
+.jump:hover{border-color:currentColor}
+.math{background:#f4f6fc;border-radius:10px;padding:15px 19px;line-height:1.8;font-family:"STIX Two Text","Times New Roman","PingFang SC",serif;font-size:1.15rem;overflow-wrap:anywhere}
+.math+.math{margin-top:8px}
+.math sup{font-size:.72em}
+.article{max-width:820px;padding-bottom:20px}
+.article section{margin-bottom:28px}
+.article p{margin:10px 0}
+.article h2{font-size:1.18rem}
+.article .math{margin:14px 0}
+.exercise{border-left:3px solid var(--blue);padding:12px 18px;margin:20px 0;background:#f7f8ff}
+.exercise strong{font-size:.97rem;color:#453ad2}
+.codebox{border-radius:14px;background:#182038;color:#e9edf8;overflow:hidden;margin:17px 0}
+.codebox div{display:flex;align-items:center;justify-content:space-between;background:#252f4b;padding:12px 20px;font-size:.89rem}
+.codebox button{font-size:.87rem}
+pre{margin:0;padding:20px;line-height:1.72;overflow:auto;font: .92rem/1.75 ui-monospace,"SFMono-Regular",Consolas,monospace;tab-size:4}
+pre .kw{color:#c1adff}
+pre .com{color:#99d3ca}
+.quiz fieldset{padding:0;border:none;margin:0 0 24px}
+.quiz legend{padding:0;font-size:1.05rem;font-weight:600;line-height:1.7;margin-bottom:14px}
+.quiz label{display:flex;gap:12px;padding:13px 14px;line-height:1.5;margin-bottom:9px;align-items:baseline;border-radius:9px;border:1px solid var(--line);cursor:pointer}
+.quiz label:has(:checked){background:#f5f5ff;border-color:#8584ef}
+input[type=radio]{accent-color:var(--blue);margin:0}
+.quiz .fb{margin-top:13px}
+.fb.good{color:#127366}
+.fb.try{color:#aa4b1b}
+dialog{padding:24px;border:1px solid var(--line);border-radius:18px;color:inherit;width:min(540px,94vw);max-height:84dvh;overflow:auto;box-shadow:0 22px 80px #16234222}
+dialog::backdrop,#shade{background:#10163050}
+.drawer-title{justify-content:space-between;margin-bottom:16px}
+dialog input{border:1px solid #c7cce0;background:#f9faff;width:100%;padding:13px;border-radius:9px;font-size:1rem}
+#rows{display:grid;gap:6px;margin-top:14px}
+#rows a,.route{display:grid;gap:6px;padding:12px;border-radius:10px}
+#rows a:hover{background:#eff0ff}
+#rows strong{font-size:1rem;font-weight:600}
+#rows small{color:var(--mid);font-size:.9rem;line-height:1.55}
+#rows .route{padding-left:0}
+#rows .route+.route{border-top:1px solid var(--line);border-radius:0}
+#rows .route strong{color:var(--blue)}
+#rows .route a{padding:0;font-size:.93rem}
+#gd-bowl-lab{display:grid;grid-template-columns:minmax(0,1fr) 273px;--ink:#34415e;--surface:#5147e5;--low:#0bb7c9;--track:#fb652e;--paper:#fff}
+.canvas-area{min-width:0;display:flex;flex-direction:column;position:relative;background:radial-gradient(#e2e6f3 .85px,transparent .9px) 0 0/18px 18px,#fafbff;padding:18px 16px;justify-content:space-between}
+.viewbar,.ctl-head,.pair{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.viewbar{padding:0 4px}
+.viewmode{display:inline-flex;padding:4px;border:1px solid #e0e4f1;background:white;border-radius:10px;gap:3px;box-shadow:0 2px 6px #13204a05}
+.viewmode button{padding:6px 13px;border-radius:6px;color:var(--mid);font-size:.875rem}
+.viewmode button[aria-pressed=true]{background:#ededff;color:#473ed5;font-weight:600}
+.scene-box{flex:1;display:flex;align-items:center;justify-content:center;min-height:300px}
+.gd-scene,.contour{display:block;width:100%;user-select:none;touch-action:none;max-width:950px}
+.gd-scene{cursor:grab}
+.gd-scene:active{cursor:grabbing}
+.gd-scene text,.contour text{font-size:13px;font-family:inherit;dominant-baseline:central;fill:#3e4966;font-variant-numeric:tabular-nums}
+.gd-scene .axis-title{font-size:14px}
+.plotfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 5px;flex-wrap:wrap;color:var(--quiet);font-size:.83rem}
+.plotfoot span{display:flex;gap:7px;align-items:center}
+.plotfoot .ic{width:16px;height:16px}
+.plotfoot i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--track)}
+.plotfoot .goal{box-shadow:inset 0 0 0 2px var(--ink);background:transparent}
+.plotfoot>div{display:flex;align-items:center;gap:18px}
+#gd-bowl-lab.enlarged{grid-template-columns:minmax(0,1fr) 280px;position:fixed;inset:0;z-index:20;border:none;border-radius:0;overflow:auto}
+.enlarged .scene-box{min-height:55dvh}
+.enlarged .canvas-area{padding:26px}
+.controls{background:white;border-left:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:20px}
+.ctl-head h2{font-size:1.06rem;font-weight:650}
+.ctl-head button{gap:5px;font-size:.86rem;padding:4px 0}
+.ctl-head .ic{width:16px;height:16px}
+.pair{font-size:.92rem;color:#394661}
+.pair output{font-size:.95rem;font-weight:600;color:#3732c6}
+.pair small{font-size:.88rem;color:#65718b}
+input[type=range]{min-width:0;display:block;width:100%;height:6px;cursor:pointer;margin:16px 0 12px;border-radius:6px;appearance:none;-webkit-appearance:none;background:linear-gradient(90deg,var(--blue) var(--pct,0%),#e7eaf4 var(--pct,0%));accent-color:var(--blue)}
+input[type=range]::-webkit-slider-thumb{appearance:none;border-radius:50%;background:white;width:16px;height:16px;border:2px solid var(--blue);box-shadow:0 1px 4px #35416433}
+input[type=range]::-moz-range-thumb{border-radius:50%;background:white;width:13px;height:13px;border:2px solid var(--blue)}
+.ends{display:flex;justify-content:space-between;color:var(--quiet);font-size:.79rem;line-height:1.4}
+.ctl-read{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:12px}
+.ctl-read b{font-family:ui-monospace,"SFMono-Regular",monospace;font-size:1rem;font-weight:550;color:#25304d}
+.ctl-read .gd-loss{color:var(--blue)}
+.ctl-play{margin-top:auto;display:flex;align-items:center;gap:7px}
+.ctl-play .btn{height:42px;padding:0 11px}
+.ctl-play .primary{flex:1;font-size:.95rem;gap:7px}
+.ctl-play .ic{width:18px;height:18px}
+.ctl-play .primary .ic{width:15px}
+#trend{display:block;width:100%;height:42px}
+.flowgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:24px 0}
+.flowgrid div{background:#f5f7fd;display:flex;flex-direction:column;align-items:center;gap:10px;padding:19px 5px;border-radius:12px}
+.flowgrid b{color:var(--blue);font-size:1.36rem;font-weight:600}
+.flowgrid span{font-size:.9rem;color:var(--mid)}
+.level{margin:24px 0}
+.shapes{display:flex;align-items:center;gap:clamp(6px,2vw,40px);justify-content:center;flex-wrap:wrap;margin:36px auto;padding:12px 0;font-size:1.25rem}
+.unitbox{display:grid;justify-items:center;gap:10px;font-size:.95rem}
+.unitbox b{color:var(--mid);font-size:.92rem}
+.boxpic{height:120px;width:70px;display:grid;place-items:center;background:repeating-linear-gradient(0deg,#fff7 0 1px,transparent 1px 10px),repeating-linear-gradient(90deg,#fff7 0 1px,transparent 1px 10px),#cccaff;color:#2d2699;font-size:1.3rem;border:1px solid #aaa6fc;border-radius:5px}
+#sqn{padding-top:15px}
+#relu-square-steps .sq-key{min-height:34px}
+#relu-square-steps .sq-status{color:var(--mid);font-size:.94rem}
+#relu-square-steps .sq-plot{max-height:none}
+#relu-square-steps .sq-tip{font-size:.86rem}
+#relu-square-steps .viz-controls{margin-top:8px}
+#hdu-line-lesson .ll-readout{background:#f5f7fd;padding:20px;border-radius:12px}
+#hdu-line-lesson .ll-view{margin:20px 0}
+#hdu-line-lesson .ll-lit{color:#3c34cd}
+#hdu-line-lesson .ll-options{display:flex;flex-wrap:wrap}
+@media(max-width:1150px){:root{--rail:215px}aside{padding-inline:12px}aside .brand{font-size:.98rem;gap:7px}header{padding-inline:28px}.wrap{width:calc(100% - 56px);padding-top:25px}#gd-bowl-lab{grid-template-columns:minmax(0,1fr) 245px}.controls{padding:20px;gap:18px}.canvas-area{padding:15px 10px}.tabs{gap:23px}}
+@media(max-width:955px){
+:root{--rail:0px}
+#mobile{display:inline-flex}.crumb{display:none}header{height:62px;padding-inline:18px;gap:6px}.actions{gap:8px}
+aside{transform:translateX(-105%);width:min(280px,86vw);padding-inline:19px;transition:transform .2s ease;visibility:hidden}
+aside.open{visibility:visible;transform:none}#shade.open{display:block;position:fixed;inset:0;z-index:8}
+.wrap{width:calc(100% - 44px);max-width:880px}.sideitem{font-size:1rem}
+#mobile .brand{font-size:1.04rem}
+}
+@media(max-width:735px){
+#gd-bowl-lab,#gd-bowl-lab.enlarged{grid-template-columns:minmax(0,1fr)}
+.controls{border-left:none;border-top:1px solid var(--line);padding:18px;gap:15px;display:grid;grid-template-columns:1fr 1fr;align-items:start;column-gap:22px}
+.ctl-head,.ctl-read,.ctl-play{grid-column:1/-1}
+.ctl-read{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.ctl-read .pair{display:grid;gap:6px;font-size:.84rem;text-align:left}
+.ctl-read .pair:last-of-type{text-align:right}
+.ctl-read b{font-size:.95rem}
+#trend{display:none}
+.ctl-play .btn{height:44px;min-width:52px}
+.ctl-play .primary{order:-1}
+.scene-box{min-height:218px}
+.enlarged .scene-box{min-height:50dvh}.enlarged .canvas-area{padding:14px}
+.canvas-area{padding:13px}
+.plotfoot{font-size:.8rem;margin-inline:1px;gap:3px}
+.plotfoot>div{gap:11px}
+.tabs{gap:0;justify-content:space-between}.tabs button{font-size:.91rem;gap:6px}
+.general{padding:19px 16px}.general .btn{padding:9px 11px}
+.wrap{width:calc(100% - 32px);padding-top:21px}.actions .plain span:not(.ic),.actions .line{display:none}
+h1{font-size:1.85rem}.lead{font-size:.95rem;line-height:1.6;margin-top:5px}.tabs{margin-top:15px}
+#body{margin-top:17px}.board{border-radius:14px}
+.flowgrid{gap:8px}.flowgrid div{gap:7px}.flowgrid b{font-size:1.16rem}.flowgrid span{font-size:.84rem}
+input[type=range]{margin-block:17px 13px}
+.shapes{gap:9px;margin:23px auto}.unitbox b{font-size:.8rem}.boxpic{height:85px}
+}
+@media(max-width:510px){header{padding-inline:12px}.actions .btn{width:38px;height:38px;padding:4px;border-color:transparent}.actions .btn>span:not(.ic){display:none}#mobile{gap:9px}#mobile .brand{font-size:.98rem}.tabs .ic{display:none}.tabs button{font-size:.88rem}.viewmode button{padding:6px 10px}.plotfoot span .ic{display:none}.btn{font-size:.88rem}.math{font-size:1.04rem;padding:12px}.gd-scene text,.gd-scene .axis-title{font-size:12px}.pair{font-size:.86rem}.pair output{font-size:.9rem}.ctl-read b{font-size:.9rem}.flowgrid b{font-size:1.03rem}.plotfoot span{gap:4px}.shapes{display:grid;grid-template-columns:1fr auto 1fr auto 1fr}.shapes>span:nth-child(6){grid-column:1/-1;text-align:center}.shapes .unitbox:last-child{grid-column:1/-1;display:grid;grid-template-columns:auto auto;justify-content:center}.shapes .unitbox:last-child .boxpic{height:58px!important}}
+@media(max-width:370px){.tabs button{font-size:.82rem}.wrap{width:calc(100% - 24px)}.plotfoot>div{gap:8px}.controls{padding:14px;column-gap:14px}.plotfoot{font-size:.76rem}.ctl-read b{font-size:.82rem}.flowgrid span{font-size:.76rem}#mobile .brand{font-size:.91rem}.actions{gap:4px}.actions .btn{width:30px}.form-range{min-width:0}.general .btn{padding:9px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{aside,header,.tabs,button,.ctl-play{display:none!important}main{margin:0}.wrap{width:100%}.board{break-inside:avoid}}
+</style>
+</head>
+<body>
+<style data-lesson>@media(min-width:956px) and (max-height:808px){header{height:60px}.wrap{padding-top:20px}.lead{margin-top:6px}.tabs{margin-top:13px}.tabs button{padding-bottom:12px}#body{margin-top:18px}.controls{padding:20px 22px;gap:16px}.canvas-area{padding:13px 16px}.ctl-read{gap:10px;padding-top:11px}}@media(max-width:735px){.controls>div{min-width:0}.controls{row-gap:14px}}@media(min-width:511px) and (max-width:700px){.shapes{gap:6px}.unitbox b{font-size:.81rem}}.viewbar{position:relative;z-index:1}.gd-scene:focus-visible{outline:2px solid #8582ee}.quiz button[type=submit]{min-height:42px}.plotfoot{position:relative}</style><div id="shade"></div>
+<aside id="sidebar" aria-label="笔记目录">
+<div class="brand"><svg width="30" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#9e9cff" d="M1 22l15-8 15 8-15 8Z"/><path fill="#6d66f0" d="M1 16l15-8 15 8-15 8Z"/><path fill="#453ce5" d="M1 10l15-8 15 8-15 8Z"/><path d="m3 11 13 7 13-7M3 17l13 7 13-7" stroke="white" stroke-width="1.5" fill="none"/></svg>AI 学习与科研笔记</div>
+<button id="search" class="find"><i data-i="search"></i>搜索笔记<kbd>⌘ K</kbd></button>
+<div class="group">章节目录</div>
+<nav id="chapters"></nav>
+<div class="group">学习工具</div>
+<button id="road" class="sideitem"><i data-i="map"></i>学习路线</button>
+<button id="stars" class="sideitem"><i data-i="bookmark"></i>我的收藏<span class="count" id="nstar"></span></button>
+<div class="sidefooter"><div>自测进度<span id="done"></span></div><section class="progress"><span></span></section></div>
+</aside>
+<main>
+<header>
+<div class="crumb"><i data-i="book"></i>机器学习基础<span style="color:#b3bacd">/</span><span id="crumb"></span></div>
+<button id="mobile" aria-label="打开章节目录" aria-expanded="false"><i data-i="menu"></i><span class="brand">AI 学习与科研笔记</span></button>
+<div class="actions">
+<button class="plain" id="fav" aria-label="收藏本章" aria-pressed="false"><i data-i="bookmark"></i><span>收藏</span></button>
+<span class="line"></span>
+<button id="offline" class="btn" aria-label="下载离线版" title="下载离线版"><i data-i="down"></i><span>下载离线版</span></button>
+</div></header>
+<div class="wrap">
+<h1></h1><p class="lead"></p>
+<div class="tabs" role="tablist" aria-label="学习方式"></div>
+<div id="body" role="tabpanel"></div>
+</div>
+</main>
+<dialog id="modal"><div class="drawer-title"><h2></h2><button class="smallbtn" id="close" aria-label="关闭"><i data-i="close"></i></button></div><input type="search" id="q" aria-label="搜索" placeholder="搜索章节、概念或公式"><div id="rows"></div></dialog>
+<div id="park" hidden><div hidden id="exp0"><div class="board general"><h2>给一张图打分</h2><div id="hdu-line-lesson" lang="zh-CN" role="group" aria-label="三乘三图片的横竖线分类实验">
+  <style data-lesson>
+    #hdu-line-lesson {display:grid;gap:var(--font-size-base);container-type:inline-size}
+    #hdu-line-lesson .ll-stage {display:flex;flex-wrap:wrap;gap:calc(.5 * var(--font-size-base));align-items:center}
+    #hdu-line-lesson .ll-view {display:flex;align-items:center;justify-content:space-evenly;flex-wrap:wrap;gap:var(--font-size-base)}
+    #hdu-line-lesson .ll-array {display:grid;gap:calc(.5 * var(--font-size-base));text-align:center}
+    #hdu-line-lesson .ll-cells {display:grid;grid-template-columns:repeat(3,1fr);width:clamp(104px,32cqw,142px);gap:3px}
+    #hdu-line-lesson .ll-cells span {display:grid;place-items:center;aspect-ratio:1;background:var(--muted);color:var(--muted-foreground);border-radius:4px}
+    #hdu-line-lesson .ll-cells .ll-lit {background:color-mix(in srgb,var(--viz-series-1) 24%,var(--background));color:var(--foreground);font-weight:500;box-shadow:inset 0 0 0 1px var(--viz-series-1)}
+    #hdu-line-lesson .ll-readout {display:grid;gap:calc(.5 * var(--font-size-base));min-width:8em}
+    #hdu-line-lesson .ll-fact {display:flex;justify-content:space-between;gap:var(--font-size-base)}
+    #hdu-line-lesson .ll-choose {display:grid;grid-template-columns:4em 1fr;align-items:center;gap:calc(.5 * var(--font-size-base))}
+    #hdu-line-lesson .ll-options {display:flex;flex-wrap:wrap;gap:calc(.5 * var(--font-size-base))}
+    @container (max-width:495px) {
+      #hdu-line-lesson .ll-readout {display:flex;flex-basis:100%;justify-content:center;flex-wrap:wrap;gap:var(--font-size-base)}
+      #hdu-line-lesson .ll-fact {gap:calc(.4 * var(--font-size-base))}
+      #hdu-line-lesson .ll-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    }
+  </style>
+  <div class="ll-stage" role="group" aria-label="训练进度">
+    <button type="button" class="btn" data-phase="0" aria-pressed="false">初始</button>
+    <button type="button" class="btn" data-phase="1" aria-pressed="false">学竖线</button>
+    <button type="button" class="btn" data-phase="2" aria-pressed="true">再学横线</button>
+  </div>
+  <div class="ll-view tabular-nums">
+    <div class="ll-array">
+      <h3>输入图像</h3>
+      <div class="ll-cells" data-input role="img"></div>
+    </div>
+    <div class="ll-array">
+      <h3>对应权重</h3>
+      <div class="ll-cells" data-weights role="img"></div>
+    </div>
+    <div class="ll-readout" aria-live="polite" aria-atomic="true">
+      <div class="ll-fact"><span class="text-muted">得分</span><span data-score></span></div>
+      <div class="ll-fact"><span class="text-muted">预测</span><span data-guess></span></div>
+      <div class="ll-fact"><span class="text-muted">实际</span><span data-truth></span></div>
+    </div>
+  </div>
+  <div class="ll-choose" role="group" aria-label="选择输入图像">
+    <span class="text-muted">训练图</span>
+    <div class="ll-options">
+      <button type="button" class="btn" data-sample="0" aria-pressed="true">中列竖线</button>
+      <button type="button" class="btn" data-sample="1" aria-pressed="false">中行横线</button>
+    </div>
+    <span class="text-muted">新图</span>
+    <div class="ll-options">
+      <button type="button" class="btn" data-sample="2" aria-pressed="false">左列竖线</button>
+      <button type="button" class="btn" data-sample="3" aria-pressed="false">右列竖线</button>
+      <button type="button" class="btn" data-sample="4" aria-pressed="false">上行横线</button>
+      <button type="button" class="btn" data-sample="5" aria-pressed="false">下行横线</button>
+    </div>
+  </div>
+</div>
+
+</div><div class="explain"><h2><i data-i="bulb"></i>先训练，再平移</h2><p>选「初始」把权重清零，再学中列竖线和中行横线。切到「左列竖线」，观察对应权重从 1、0、1 变成 0、−1、0。输入的方向相同，得分却变了号。</p><button data-link="notes" class="jump">为什么六张图无法全部判对？</button></div></div><div id="exp1" hidden><div class="board general"><div id="relu-square-steps" lang="zh-CN">
+  <style data-lesson>
+    #relu-square-steps { position: relative; --sq-target:var(--viz-series-1); --sq-fit:var(--viz-series-2); }
+    #relu-square-steps .sq-legend { display:flex; align-items:center; gap:1em; flex-wrap:wrap; margin:.5em 0; }
+    #relu-square-steps .sq-key { display:inline-flex; align-items:center; gap:.4em; color:var(--foreground); padding:0; border:none; background:transparent; font:inherit; }
+    #relu-square-steps .sq-key[aria-pressed="false"] { opacity:.55; text-decoration:line-through; }
+    #relu-square-steps .sq-key i { display:block; width:1.7em; border-top:3px solid var(--sq-target); }
+    #relu-square-steps .sq-key:last-child i { border-color:var(--sq-fit); border-top-style:dashed; }
+    #relu-square-steps .sq-plot { display:block; width:100%; overflow:visible; touch-action:pan-y; }
+    #relu-square-steps .sq-plot text { fill:var(--foreground); font-size:12px; }
+    #relu-square-steps .sq-status { margin:.6em 0 0; }
+    #relu-square-steps .sq-tip { position:absolute; z-index:2; background:var(--popover); color:var(--popover-foreground); pointer-events:none; opacity:1; transform:none; padding:.6em .8em; border-radius:.6em; box-shadow:0 1px 6px color-mix(in srgb,var(--foreground) 14%,transparent); }
+    #relu-square-steps .sq-tip[hidden] { display:none; }
+    #relu-square-steps .sq-tip div { display:flex; gap:1em; justify-content:space-between; }
+  </style>
+  <h2>用折线逼近平方函数</h2>
+  <div class="sq-legend text-small">
+    <button type="button" class="sq-key cursor-interaction" aria-pressed="true"><i></i>目标曲线 x²</button>
+    <button type="button" class="sq-key cursor-interaction" aria-pressed="true"><i></i>ReLU 折线</button>
+  </div>
+  <svg class="sq-plot" role="img" aria-label="从负二到二，折线经过抛物线上的等距采样点，阴影标出两条线的差距。"></svg>
+  <div class="viz-controls" role="group" aria-label="折线的段数">
+    <button class="btn" type="button" data-n="2" aria-pressed="true">2 段</button>
+    <button class="btn" type="button" data-n="4" aria-pressed="false">4 段</button>
+    <button class="btn" type="button" data-n="8" aria-pressed="false">8 段</button>
+    <button class="btn" type="button" data-n="16" aria-pressed="false">16 段</button>
+    <button class="btn" type="button" data-n="32" aria-pressed="false">32 段</button>
+  </div>
+  <div class="sq-status tabular-nums" aria-live="polite"></div>
+  <div class="tooltip sq-tip text-small tabular-nums" role="tooltip" hidden></div>
+  
+</div>
+</div><div class="explain"><h2><i data-i="bulb"></i>每个折点都在改变斜率</h2><p>先令 u = |x|。在正半轴上，从原点到 (1, 1) 的斜率为 1，从 (1, 1) 到 (2, 4) 的斜率为 3。只需在 u = 1 处增加 2 的斜率。</p><div class="math">四段折线　f(x) = u + 2 ReLU(u − 1)</div><p>看 x = 1.5 的位置，四段折线给出 2.5，八段折线恰好经过真实值 2.25。</p><button data-link="notes" class="jump">查看最大误差的推导</button></div></div><div id="exp2" hidden><div id="gd-bowl-lab" class="board" aria-label="梯度下降实验">
+<div class="canvas-area">
+<div class="viewbar"><div class="viewmode"><button aria-pressed="true" id="surface">三维曲面</button><button aria-pressed="false" id="flat">等高线</button></div>
+<button class="smallbtn" id="expand" aria-label="放大实验" title="放大实验"><i data-i="expand"></i></button></div>
+<div class="scene-box"><svg class="gd-scene" role="img" aria-label="以权重 w 和偏置 b 为水平坐标，以均方误差 L 为高度。橙色圆点从 (3, −1, 1) 沿曲面逐步靠近最低点 (2, 1, 0)。可拖动旋转。">
+    <defs>
+      <linearGradient id="gdb-inner" gradientUnits="userSpaceOnUse">
+        <stop offset="0" style="stop-color:color-mix(in oklab,var(--surface) 91%,var(--paper))"/>
+        <stop offset=".43" style="stop-color:color-mix(in oklab,var(--surface) 63%,var(--paper))"/>
+        <stop offset=".83" style="stop-color:color-mix(in oklab,var(--low) 53%,var(--paper))"/>
+        <stop offset="1" style="stop-color:color-mix(in oklab,var(--low) 31%,var(--paper))"/>
+      </linearGradient>
+      <linearGradient id="gdb-glass" gradientUnits="userSpaceOnUse">
+        <stop offset="0" style="stop-color:var(--surface)" stop-opacity=".09"/>
+        <stop offset=".55" style="stop-color:var(--surface)" stop-opacity=".04"/>
+        <stop offset="1" style="stop-color:var(--low)" stop-opacity=".22"/>
+      </linearGradient>
+      <radialGradient id="gdb-sphere" cx=".32" cy=".23" r=".8">
+        <stop offset="0" style="stop-color:color-mix(in oklab,var(--track) 56%,var(--paper))"/>
+        <stop offset=".53" style="stop-color:var(--track)"/>
+        <stop offset="1" style="stop-color:color-mix(in oklab,var(--track) 76%,var(--ink))"/>
+      </radialGradient>
+    </defs>
+    <g class="gd-back"></g>
+    <g class="gd-layer"></g>
+    <g class="gd-motion" pointer-events="none">
+      <path class="gd-drop" stroke="var(--ink)" opacity=".55" stroke-dasharray="3 4" fill="none"/>
+      <circle class="gd-foot" r="3" fill="var(--track)" stroke="var(--paper)" stroke-width="1.2"/>
+      <path class="gd-past-halo" fill="none" stroke="var(--paper)" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round" opacity=".94"/>
+      <path class="gd-past" fill="none" stroke="var(--track)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="gd-points"></g>
+      <g class="gd-marker">
+        <circle r="13" fill="var(--track)" opacity=".19"/>
+        <circle r="7.6" fill="url(#gdb-sphere)" stroke="var(--paper)" stroke-width="2"/>
+      </g>
+    </g>
+  </svg><svg hidden class="contour" role="img" aria-label="等高线图，同一条椭圆上的参数具有相同的损失。"></svg></div>
+<div class="plotfoot"><div><span><i></i>当前参数</span><span><i class="goal"></i>最低点</span></div><span id="dragtip"><i data-i="hand"></i>拖动旋转视角</span></div>
+</div>
+<div class="controls">
+<div class="ctl-head"><h2>实验参数</h2><button class="plain" id="reset"><i data-i="reset"></i>重置</button></div>
+<div><div class="pair"><label for="eta">学习率 η</label><output id="readeta">0.10</output></div><input type="range" id="eta" min="0.01" max="0.17" step="0.01" value="0.1"><div class="ends"><span>0.01</span><span>0.17</span></div></div>
+<div><div class="pair"><label for="iter">迭代步数</label><div><output class="gd-step">0</output><small> / 200</small></div></div><input type="range" id="iter" min="0" max="200" value="0" step="1"><div class="ends"><span>0</span><span>200</span></div></div>
+<div class="ctl-read">
+<div class="pair"><span>权重 w</span><b class="gd-w"></b></div>
+<div class="pair"><span>偏置 b</span><b class="gd-b"></b></div>
+<div class="pair"><span>损失 L</span><b class="gd-loss"></b></div>
+<svg id="trend" viewBox="0 0 210 42" preserveAspectRatio="none" role="img" aria-label="前 200 步的均方误差走势"><defs><linearGradient id="shadeTrend" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#625ae5" stop-opacity=".18"/><stop offset="1" stop-color="#625ae5" stop-opacity="0"/></linearGradient></defs><path id="under" fill="url(#shadeTrend)"/><path id="trendPath" fill="none" stroke="#746df3" stroke-width="1.65"/><circle id="tpoint" r="3" fill="#5145d8"/></svg>
+</div>
+<div class="ctl-play"><button class="btn gd-prev" title="上一步" aria-label="上一步"><i data-i="prev"></i></button><button class="btn primary gd-play">播放</button><button class="btn gd-next" title="下一步" aria-label="下一步"><i data-i="next"></i></button></div>
+</div>
+<div class="sr-only gd-spoken" aria-live="polite"></div>
+</div>
+<div class="explain"><h2><i data-i="bulb"></i>这一步怎么算？</h2><p id="stepdesc"></p><div class="math" id="stepmath"></div><p>两组样本是 (1, 3) 和 (3, 7)。解方程 w + b = 3 和 3w + b = 7，可得 w = 2、b = 1。此时两次预测都正确，损失为零。</p><button class="jump" data-link="notes">查看损失函数的推导</button></div></div><div id="exp3" hidden>
+<div class="board general">
+<h2>沿着计算路径求梯度</h2>
+<p>输入 x = 2，偏置 b = 0，真实值 y = 3。改变权重，看看中间的局部导数会怎样影响结果。</p>
+<div class="buttons" id="activation"><button class="btn" aria-pressed="true">ReLU</button><button class="btn" aria-pressed="false">Leaky ReLU</button></div>
+<div class="level"><div class="pair"><label for="backw">初始权重 w</label><output id="backwr"></output></div><input id="backw" type="range" min="-2" max="2" step="0.1" value="1"><div class="ends"><span>−2</span><span>0</span><span>2</span></div></div>
+<div class="flowgrid"><div><span>加权和 z</span><b id="bz"></b></div><div><span>预测值 ŷ</span><b id="bp"></b></div><div><span>损失 L</span><b id="bl"></b></div></div>
+<div class="math" id="bf"></div><p style="margin-top:13px" id="bfinfo" aria-live="polite"></p>
+</div>
+<div class="explain"><h2><i data-i="bulb"></i>损失为正，梯度也能为零</h2><p>把 w 拖到 −1，依次试试两种激活函数。两次都预测错了，但只有 Leaky ReLU 在负半轴还保留 0.01 的斜率，让权重有机会继续更新。</p><button data-link="notes" class="jump">查看三个因子的推导</button></div></div>
+<div id="exp4" hidden>
+<div class="board general"><h2>一次输入多少张图片？</h2>
+<div class="buttons" id="batch"><button class="btn" data-size="1" aria-pressed="false">1 张</button><button class="btn" data-size="8" aria-pressed="false">8 张</button><button class="btn" data-size="32" aria-pressed="true">32 张</button><button class="btn" data-size="128" aria-pressed="false">128 张</button></div>
+<div class="shapes" id="shapes"></div>
+<p id="shapeinfo"></p>
+<div class="buttons" id="kind"><button class="btn" aria-pressed="true">ReLU</button><button class="btn" aria-pressed="false">独立 PReLU</button></div>
+<div class="math" id="params" aria-live="polite"></div>
+</div><div class="explain"><h2><i data-i="bulb"></i>为什么只增加了列数？</h2><p>每张图片占一列，所有图片共用同一组权重。这里用矩阵的行表示神经元，用列表示样本，色块的大小仅示意形状。更大的批量会增加计算量和中间结果占用的内存，参数量保持不变。</p><button data-link="code" class="jump">用循环实现广播</button></div></div>
+</div><script id="lesson-main">
+
+const template=document.documentElement.cloneNode(true);template.querySelectorAll('script:not(#lesson-main),iframe,link:not([rel=icon]),base,meta[http-equiv],style:not([data-lesson])').forEach(el=>el.remove());const raw='<!doctype html>\n'+template.outerHTML;
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const paths={
+grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+curve:'M3 3v18h18M5 16c6 0 7-12 15-12',
+bowl:'M2 5c3 0 4 14 10 14s7-14 10-14 M2 5c4 7 16 7 20 0 M2 5c2-3 18-3 20 0 M8 9l4 10 4-10',
+network:'M6 5l12 7-12 7M6 5v14M9 5h9M9 19h9 M19 8v1 M19 15v1',
+matrix:'M6 3H3v18h3M18 3h3v18h-3M8 7h1m5 0h1M8 12h1m5 0h1M8 17h1m5 0h1',
+map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',
+bookmark:'M6 3h12q1 0 1 1v17l-7-4.4L5 21V4q0-1 1-1Z',
+book:'M12 6Q8 3 2 5v15q6-2 10 1 4-3 10-1V5q-6-2-10 1v15',
+down:'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+lab:'M9 3h6M10 3v7L4 19q-1 2 1.5 2h13q2.5 0 1.5-2l-6-9V3M7 14h10',
+code:'M7 6l-5 6 5 6m10-12 5 6-5 6M14 4l-4 16',
+quiz:'M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6',
+search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0m-2 5 6 6',
+menu:'M3 5h18M3 12h18M3 19h18',
+close:'M5 5l14 14M5 19 19 5', reset:'M4 10a8 8 0 1 1 1 7 M4 4v6h6',
+expand:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5',
+shrink:'M9 4v5H4M20 9h-5V4M4 15h5v5M15 20v-5h5',
+hand:'M7 11V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-6a1.5 1.5 0 0 1 3 0v7-4a1.5 1.5 0 0 1 3 0v7c0 9-10 9-13 4l-4-6q-1-3 2-2l3 3z',
+play:'M6 4v16l14-8z',pause:'M6 5h3v14H6zM15 5h3v14h-3z',prev:'M5 5v14M19 5 9 12l10 7z',next:'M19 5v14M5 5l10 7-10 7z',
+bulb:'M9 21h6M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9ZM12 17v-6',
+check:'M20 6 9 17l-5-5',copy:'M9 9h12v12H9zM5 15H3V3h12v2'};
+const icon=n=>'<span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="'+(['play','pause'].includes(n)?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[n]+'"/></svg></span>';
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const fmt=(x,d=5)=>String(+x.toFixed(d)).replace('-','−');
+const rangePaint=el=>el.style.setProperty('--pct',100*(Number(el.value)-Number(el.min))/(Number(el.max)-Number(el.min))+'%');
+const prefix='ai-notebook-v1.';
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(prefix+key))??fallback}catch{return fallback}};
+const write=(key,val)=>{try{localStorage.setItem(prefix+key,JSON.stringify(val))}catch{}};
+const lessonTabs=['交互实验','原理推导','C++ 代码','章节自测'];
+const tabIDs=['lab','notes','code','test'];
+const choices=['lab','book','code','quiz'];
+let chapter=2, mode=0;
+const titles=['线性分类器','非线性与 ReLU','梯度下降','反向传播','矩阵运算'];
+const navIcons=['grid','curve','bowl','network','matrix'];
+const leads=[
+'把同一条竖线从中间移到左边，模型还能认出它吗？切换输入图像，核对每个亮点的得分。',
+'用 ReLU 拼出一条折线。逐步增加转折点，看看它与抛物线 x² 之间的距离怎样变化。',
+'用直线 ŷ = wx + b 拟合 (1, 3) 和 (3, 7)，观察权重和偏置如何沿损失曲面逐步更新。',
+'把预测误差逐层传回权重。切换激活函数，看看哪一步让梯度变成了零。',
+'把一张图片换成一批图片，检查矩阵的形状、偏置的广播和需要学习的参数量。'];
+const data=[{"notes":[["1.1　九个像素，怎样变成一个分数？","把亮点记为 1，暗点记为 0。用同样大小的权重矩阵 W，逐格计算输入与权重的乘积，然后求和。暗点贡献为零，只需看三个亮点。正分判竖线，负分判横线，零分暂不判断。","=s = ∑ᵢ ∑ⱼ Xᵢⱼ Wᵢⱼ"],["1.2　训练两次，为什么中间的权重又变成了零？","先把权重清零。看到中列的竖线，就给中列各加 1。看到中行的横线，就给中行各减 1。中心格两次都亮，恰好抵消。现在中列得 2 分，中行得 −2 分。这里用简化的更新规则，便于手算。"],["1.3　用 C++ 验证预测","固定 W，遍历一遍 3 × 3 的数组。打开「C++ 代码」可以看到逐格累加的实现。"],["1.4　把竖线向左平移","左列权重为 0、−1、0，相加得到 −1。方向没变，模型却判成横线。只看这次误判，还无法确定问题来自样本不足还是模型能力有限。"],["1.5　为什么再多数据也无法全判对？","假设三列得分都大于零，它们的总和 S 就大于零。若三行得分都小于零，三行的总和又小于零。两次求和都恰好遍历了全部九个权重，矛盾。即使加上偏置 b，两边也同样是 S + 3b。"],["1.6　换成取模判断","第一行权重全为 1，第二行全为 0，第三行全为整数 k。若得分能被 3 整除就判横线。三条横线分别得 3、0、3k 分，每条竖线得 1 + k 分，因此只需让 1 + k 不能被 3 整除。","=C++ 判断条件　(k % 3 + 3) % 3 != 2","例如 k = −1 时，所有竖线都得 0 分，和中行横线重合。取 k = 0 就能分开六张图。"]],"code":"#include <iostream>\nusing namespace std;\n\nint score(const int x[3][3], const int w[3][3]) {\n    int s = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 3; ++j)\n            s += x[i][j] * w[i][j];\n    return s;\n}\n\nint main() {\n    int w[3][3] = {{0,1,0},{-1,0,-1},{0,1,0}};\n    int x[3][3] = {{1,0,0},{1,0,0},{1,0,0}};\n    cout << score(x, w) << '\\n';\n}","out":"输出 −1。把输入改为中列竖线再运行，输出变成 2。","quiz":[["训练两次后，左列竖线的得分是多少？",["−1","0","2"],0,"三个亮点的权重相加得到 0 − 1 + 0 = −1。"],["三行权重依次为 1、0、k。哪一个 k 会让取模法失败？",["0","1","−1"],2,"k = −1 时竖线得 0 分，也能被 3 整除。"]]},{"notes":[["2.1　为什么线性层叠再多也不够？","将 y = 2x + 3、z = 4y + 5、f = 3z + 1 逐层代入，最终仍是一条直线。矩阵形式的仿射变换也能合并。","=f = 24x + 52<br>W₂(W₁x + b₁) + b₂ = (W₂W₁)x + W₂b₁ + b₂"],["2.2　用斜率差拼出抛物线","记 R(x) = max(0, x)。取 u = R(x) + R(−x) = |x|，只需考虑右半边。连接 (0, 0)、(1, 1)、(2, 4)，两段斜率分别是 1 和 3。","=f₄(x) = u + (3 − 1) R(u − 1)","当 u ≤ 1 时，第二项为 0。当 u > 1 时，它在原有斜率上加 2。你可以把这当作斜率的差分。把区间 [−2, 2] 均分为 n 段，步长 h = 4/n，每过一个内部分点，斜率就增加 2h。","=线段与 x² 之间的差为 (x − a)(a + h − x)<br>每段的最大绝对误差 = h²/4 = 4/n²","这里 a 是该段的左端点。误差在中点最大。把每段长度减半，最大误差就缩到原来的四分之一。"],["2.3　深度怎样复用一次计算？","在 [0, 1] 上定义下面的倒 V 形函数。每一半都走遍了 [0, 1]，再套一次 f 就把每段分成两段。","=f(x) = 2R(x) − 4R(x − 0.5)","嵌套 20 层得到 2²⁰ = 1,048,576 段，只用 40 个隐藏神经元。单隐藏层每个 ReLU 最多提供一个折点，因此精确表示同一条折线至少需要 1,048,575 个。"],["2.4　能直接用平方激活吗？","可以。一层平方激活的加权和最高只有二次项。再加一层，可以用相减抵消偶次项。","=[(x² + x)² − (x² − x)²] / 4 = x³","若连续 n 层只做平方，导数为 2ⁿ · x<sup>2ⁿ − 1</sup>。层数增加时，在 0.9 附近梯度会减小到接近零，在 1.1 附近会急剧增大。"]],"code":"#include <algorithm>\n#include <iostream>\nusing namespace std;\n\ndouble R(double x) { return max(0.0, x); }\n\n// n 是偶数，x 在 [−2, 2] 内\ndouble predict(double x, int n) {\n    double u = R(x) + R(-x), h = 4.0 / n;\n    double y = h * u;\n    for (int j = 1; j < n / 2; ++j)\n        y += 2 * h * R(u - j * h);\n    return y;\n}\n\nint main() {\n    for (int n : {2, 4, 8, 16, 32})\n        cout << n << \" \" << predict(1.5, n) << '\\n';\n}","out":"x = 1.5 时，2 段得到 3，4 段得到 2.5，从 8 段起都得到 2.25。这个点恰好是后几条折线的分点。","quiz":[["把斜率从 1 调到 3，在 u = 1 处该加哪项？",["3R(u − 1)","2R(u − 1)","2R(u + 1)"],1,"系数取斜率之差，括号中的零点决定转折位置。"],["在同一区间上，等距分段数翻倍，最大绝对误差会怎样？",["减半","保持不变","变成四分之一"],2,"最大误差是 h²/4，h 减半时它会变成原来的四分之一。"]]},{"notes":[["3.1　把四次预测合成一个误差","先看一个只有 w 的模型 ŷ = wx。取 x = 1、2、3、4，真实值为 y = 3x。w = 1 时，四个绝对误差为 2、4、6、8，平均为 5。","=MAE = (1 + 2 + 3 + 4) |w − 3| / 4 = 2.5 |w − 3|","w 在 3 左边时斜率是 −2.5，在右边是 2.5。在尖点 3 处不可导。这个一维凸问题也可以按斜率的符号二分。"],["3.2　为什么更新公式里有一个减号？","导数为正，局部往左走会减小损失。导数为负，就向右走。学习率 η 控制走多远。","=w′ = w − η L′(w)","对上面的 MAE，从 5 出发，η = 0.1 时新权重为 4.75。若 η = 1，权重会在 5 和 2.5 之间振荡。"],["3.3　均方误差是怎样算出来的？","每个样本的误差是 (w − 3)x。平方后求平均，抽出共同的因子。w = 1 时均方误差为 30。","=MSE = (1² + 2² + 3² + 4²)(w − 3)² / 4<br>　　 = 7.5(w − 3)²","若为了练习改用 L = (w − 3)²，导数便是 2(w − 3)。从 w = 5 出发以 0.1 更新两次，得到 4.6、4.28。每一步都会比前一步短。"],["3.4　异常值会怎样影响训练？","100 个大小为 1 的误差和一个大小为 10 的误差，按绝对值求和贡献分别是 100 和 10。换成平方，两边都贡献 100。换成四次方，后者会贡献 10,000。Huber 损失在小误差时使用二次函数，大误差时切换到线性增长。"],["三维实验　增加一个偏置 b","这次改用两个点 (1, 3)、(3, 7) 和直线 ŷ = wx + b。把两个预测误差记作 a、c，写出均方误差，再分别对 w 和 b 求偏导。","=a = w + b − 3，　c = 3w + b − 7<br>L = (a² + c²) / 2<br>∂L/∂w = a + 3c，　∂L/∂b = a + c","从 (3, −1) 出发，误差分别为 −1、1，梯度为 (2, 0)。η = 0.1 时，第一步来到 (2.8, −1)，损失从 1 降至 0.8。模型每次只依据当前梯度更新。图上标出的最低点供核对。","两个参数组成二维参数空间，加入损失高度后画成三维图。同理，500,500 个参数对应 500,500 维梯度，损失只是一个标量。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double w = 3, b = -1, eta = 0.1;\n    for (int step = 0; step <= 200; ++step) {\n        double a = w + b - 3;\n        double c = 3 * w + b - 7;\n        double loss = (a * a + c * c) / 2;\n        cout << step << \" \" << w << \" \"\n             << b << \" \" << loss << '\\n';\n        if (step == 200) break;\n        // 两个梯度来自相同的参数\n        double dw = a + 3 * c, db = a + c;\n        w -= eta * dw;\n        b -= eta * db;\n    }\n}","out":"第 0 步输出 0 3 −1 1，第 1 步输出 1 2.8 −1 0.8。把学习率改成 0.17，观察轨迹怎样变化。","quiz":[["L = (w − 3)²，起点为 5，学习率 0.1。更新两次后 w 是多少？",["4.28","4.6","4.2"],0,"先减去 0.4 得 4.6，再减去 0.32 得 4.28。"],["三维实验中，初始误差为 −1 和 1。为什么第一步 b 没变？",["偏置不能学习","两个误差相加恰好为 0","损失已经为 0"],1,"∂L/∂b = a + c = 0，但 ∂L/∂w = 2，权重仍会改变。"]]},{"notes":[["4.1　怎样把损失传回权重？","令输入 x = 2、目标 y = 3、权重 w = 1、偏置 b = 0。先算加权和 z，再经过激活函数得到预测。","=z = wx + b = 2，ŷ = ReLU(z) = 2<br>L = (ŷ − y)² = 1","沿计算顺序反过来走，依次乘上局部导数。z = 2 在正半轴，ReLU 的斜率为 1。","=∂L/∂w = (∂L/∂ŷ) (∂ŷ/∂z) (∂z/∂w)<br>　　　 = (−2) × 1 × 2 = −4"],["4.2　同时更新权重与偏置","只更新 w 时，η = 0.1 得到 w′ = 1.4，预测值变为 2.8，损失仍有 0.04。若也更新偏置，先用同一组旧参数计算 ∂L/∂b = −2。","=w′ = 1.4，b′ = 0.2，ŷ′ = 1.4 × 2 + 0.2 = 3","这个样本恰好一步到达零损失。换一组样本或学习率，通常需要更多步。"],["4.3　有误差时梯度也会为零吗？","把 w 改为 −1，得到 z = −2。ReLU 输出 0，损失为 9，局部斜率却为零。若某个神经元在所有训练样本上持续落在负区间，就可能出现死亡 ReLU。","=ReLU　(−6) × 0 × 2 = 0<br>Leaky ReLU　(−6.04) × 0.01 × 2 = −0.1208","后者在负区间保留 0.01 的斜率。只更新 w 一步得到 −0.98792，它向零靠近了一点。"],["4.4　负半轴的斜率也可以学吗？","PReLU 把负半轴的斜率 a 作为参数。令 z = −2 保持不变，初始 a = 0.01。对 a 求导时，ŷ = az 的导数是 z。","=∂L/∂a = 2(−0.02 − 3) × (−2) = 12.08","取 η = 0.1，只更新 a 得 −1.198。新预测为 2.396，损失从 9.1204 降至 0.364816。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double x = 2, y = 3, w = 1, b = 0;\n    double eta = 0.1;\n    double z = w * x + b;\n    double pred = z > 0 ? z : 0;\n    double dz = 2 * (pred - y) * (z > 0 ? 1 : 0);\n    double dw = dz * x, db = dz;\n    w -= eta * dw;\n    b -= eta * db;\n    cout << w << \" \" << b << '\\n';\n}","out":"输出 1.4 和 0.2。在 ReLU 的折点处，这段代码约定局部导数取 0。","quiz":[["令 z = 2，ReLU 在这里的导数是多少？",["0","1","2"],1,"正半轴上 ŷ = z，所以斜率为 1。"],["如果 ∂L/∂ŷ = −2、∂ŷ/∂z = 1、x = 2，权重梯度是多少？",["−4","−2","4"],0,"沿路径相乘得到 (−2) × 1 × 2 = −4。"]]},{"notes":[["5.1　500 个神经元有多少个参数？","每个神经元看 1,000 个特征，需要 1,000 个权重和 1 个偏置。普通 ReLU 没有额外参数。若每个神经元有独立的 PReLU 斜率，就再加 500。","=全连接层　500 × (1,000 + 1) = 500,500<br>另加独立 PReLU　500,500 + 500 = 501,000"],["5.2　为什么一个神经元对应一行？","把一张图片的特征写成列向量 X。第 i 个神经元取矩阵 W 中的第 i 行，与 X 点积后加上自己的 bᵢ。把 500 个结果排成一列，得到激活前的 Z。","=W 的形状为 500 × 1,000，X 为 1,000 × 1<br>Z = WX + b，形状为 500 × 1"],["5.3　一次输入 32 张图片","同一层对每张图使用同一组参数。把 32 张图片按列排成矩阵，列数变为 32。偏置向量的每个数都加在输出矩阵对应行的 32 个位置上，这就是广播。","=Zᵢⱼ = ∑ₖ Wᵢₖ Xₖⱼ + bᵢ<br>(500 × 1,000) · (1,000 × 32) 得到 500 × 32","实现时可以直接复用偏置，无须真的复制出 32 个向量。若把样本放在行上，矩阵的书写顺序也要相应调整。"]],"code":"#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int in = 1000, out = 500, batch = 32;\n    vector<double> W(out * in, 1), X(in * batch, 1);\n    vector<double> b(out, 0.5), Z(out * batch);\n    for (int i = 0; i < out; ++i) {\n        for (int j = 0; j < batch; ++j) {\n            double s = b[i]; // 所有样本复用一个偏置\n            for (int k = 0; k < in; ++k)\n                s += W[i * in + k] * X[k * batch + j];\n            Z[i * batch + j] = s;\n        }\n    }\n    cout << Z.size() << \" \" << Z[0] << '\\n';\n}","out":"输出 16000 和 1000.5。每个神经元把 1,000 个 1 相加，再加 0.5。","quiz":[["输入按列排列，一次 32 张图片，500 个神经元。Z 的形状是多少？",["1,000 × 32","32 × 500","500 × 32"],2,"输出的行数由神经元数决定，列数由样本数决定。"],["批量从 1 增到 32，每个神经元有独立 PReLU 斜率，参数量变成多少？",["501,000","500,500","16,032,000"],0,"500 × (1,000 + 1 + 1) = 501,000，批量变化不影响参数量。"]]}];
+
+;
+
+(()=>{
+  const host=document.getElementById('hdu-line-lesson');
+  const get=s=>host.querySelector(s);
+  const phases=Array.from(host.querySelectorAll('[data-phase]'));
+  const samples=Array.from(host.querySelectorAll('[data-sample]'));
+  const active=[[1,4,7],[3,4,5],[0,3,6],[2,5,8],[0,1,2],[6,7,8]];
+  const signed=n=>n>0?'+'+n:n<0?'−'+(-n):'0';
+  let phase=2, sample=0;
+  function showGrid(node,values,marks,label){
+    node.replaceChildren();
+    values.forEach((v,i)=>{
+      const span=document.createElement('span');
+      span.textContent=v;
+      if(marks.includes(i))span.className='ll-lit';
+      node.append(span);
+    });
+    node.setAttribute('aria-label',label+'，逐行数值为'+values.join('，'));
+  }
+  function draw(){
+    phases.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===phase)));
+    samples.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===sample)));
+    const marks=active[sample];
+    const input=Array.from({length:9},(_,i)=>Number(marks.includes(i)));
+    const weights=Array(9).fill(0);
+    if(phase>=1)active[0].forEach(i=>weights[i]+=1);
+    if(phase>=2)active[1].forEach(i=>weights[i]-=1);
+    const score=marks.reduce((acc,i)=>acc+weights[i],0);
+    showGrid(get('[data-input]'),input,marks,samples[sample].textContent);
+    showGrid(get('[data-weights]'),weights.map(signed),marks,'权重');
+    get('[data-score]').textContent=signed(score);
+    get('[data-guess]').textContent=score>0?'竖线':score<0?'横线':'未定';
+    get('[data-truth]').textContent=[0,2,3].includes(sample)?'竖线':'横线';
+  }
+  function restore(state){
+    const saved=state?.modelContent;
+    if(Number.isInteger(saved?.phase)&&phases[saved.phase]&&Number.isInteger(saved?.sample)&&samples[saved.sample]){
+      phase=saved.phase;sample=saved.sample;
+    }else{phase=2;sample=0}
+    draw();
+  }
+  function save(){
+    draw();
+
+  }
+  phases.forEach((b,i)=>b.addEventListener('click',()=>{phase=i;save()}));
+  samples.forEach((b,i)=>b.addEventListener('click',()=>{sample=i;save()}));
+
+
+
+
+  restore(null);
+})();
+
+;
+
+  (() => {
+    const root=document.getElementById('relu-square-steps');
+    const svg=root.querySelector('.sq-plot'), tip=root.querySelector('.sq-tip');
+    const keys=Array.from(root.querySelectorAll('.sq-key')), buttons=Array.from(root.querySelectorAll('[data-n]'));
+    const ns='http://www.w3.org/2000/svg';
+    const show=[true,true], numbers=buttons.map(b=>Number(b.dataset.n));
+    const R=z=>Math.max(0,z);
+    function model(x,n){
+      const u=R(x)+R(-x), h=4/n;
+      let y=h*u;
+      for(let j=1;j<n/2;j++) y+=2*h*R(u-j*h);
+      return y;
+    }
+    const fmt=v=>String(Number(v.toFixed(6))).replace('-','−');
+    let n=2,raf=0,width=0,pinned=false;
+    const saved=s=>numbers.includes(s?.modelContent?.segments)?s.modelContent.segments:2;
+    n=saved(null);
+    function add(type,attrs,parent=svg){
+      const el=document.createElementNS(ns,type);
+      for(const [key,val] of Object.entries(attrs)) el.setAttribute(key,String(val));
+      parent.appendChild(el);
+      return el;
+    }
+    function draw(prev=n){
+      cancelAnimationFrame(raf); pinned=false; tip.hidden=true;
+      width=Math.max(240,Math.floor(root.getBoundingClientRect().width));
+      const w=width, h=Math.round(Math.max(252,Math.min(372,w*.58)));
+      const l=64,t=9,b=h-41,r=w-12, px=r-l-22, py=b-t-22;
+      const X=x=>l+11+(x+2)*px/4, Y=y=>b-11-y*py/4;
+      const target='var(--sq-target)',fit='var(--sq-fit)',ink='var(--foreground)',grid='var(--border)';
+      svg.setAttribute('viewBox','0 0 '+w+' '+h);
+      svg.setAttribute('height',h);
+      svg.replaceChildren();
+      buttons.forEach(btn=>btn.setAttribute('aria-pressed',String(Number(btn.dataset.n)===n)));
+      keys.forEach((key,i)=>key.setAttribute('aria-pressed',String(show[i])));
+      root.querySelector('.sq-status').textContent=(n-1)+' 个转折点　·　最大绝对误差 '+(4/(n*n));
+      function line(x1,y1,x2,y2,stroke,extra={}){return add('line',{x1,y1,x2,y2,stroke,...extra})}
+      function label(x,y,value,attrs={}){
+        const el=add('text',{x,y,'text-anchor':'middle',...attrs});
+        el.textContent=value; return el;
+      }
+      add('rect',{'data-chart-frame':'',x:l,y:t,width:r-l,height:b-t,fill:'none',stroke:grid});
+      for(const x of (w<380?[-2,0,2]:[-2,-1,0,1,2])){
+        line(X(x),t,X(x),b,x===0?ink:grid,{'stroke-opacity':x===0?.36:.8});
+        label(X(x),b+16,fmt(x));
+      }
+      for(let y=0;y<=4;y++){
+        line(l,Y(y),r,Y(y),y===0?ink:grid,{'stroke-opacity':y===0?.36:.8});
+        label(l-9,Y(y)+4,y,{'text-anchor':'end'});
+      }
+      label((l+r)/2,h-4,'输入 x',{class:'axis-title','data-axis':'x'});
+      label(0,0,'输出 y',{class:'axis-title','data-axis':'y',transform:'translate(19 '+(t+b)/2+') rotate(-90)'});
+      const C='Q '+X(0)+' '+Y(-4)+' ';
+      const point=(x,y)=>X(x)+' '+Y(y);
+      const curve='M '+point(-2,4)+' '+C+point(2,4);
+      const fill=show[0]&&show[1]?add('path',{fill:fit,'fill-opacity':.13}):null;
+      if(show[0]) add('path',{d:curve,fill:'none',stroke:target,'stroke-width':3});
+      const path=show[1]?add('path',{fill:'none',stroke:fit,'stroke-linejoin':'round','stroke-width':2.6,'stroke-dasharray':'7 4'}):null;
+      const knots=Array.from({length:n+1},(_,j)=>-2+4*j/n);
+      const dots=show[1]?knots.map(x=>add('circle',{cx:X(x),cy:Y(model(x,prev)),r:n>=16?2.4:4,fill:fit,stroke:'var(--background)','stroke-width':1})): [];
+      const labels=[];
+      if(show[1] && n<=4){
+        for(let j=0;j<n;j++){
+          const a=knots[j],c=knots[j+1],s=a+c,sign=s<0?-1:1;
+          const x=sign*(n===2?.87:Math.abs(s)===3?1.28:.49);
+          const y=n===2?2.72:Math.abs(s)===3?3.28:1.45;
+          labels.push(label(X(x),Y(y),(w<455?'':'斜率 ')+(s>0?'+':'')+fmt(s),{'font-weight':500}));
+        }
+      }
+      const tooltipGroup=add('g',{'visibility':'hidden','pointer-events':'none'});
+      const guide=add('line',{'data-chart-hover-guide':'',y1:t,y2:b,stroke:ink,'stroke-opacity':.45},tooltipGroup);
+      const pins=show.map((on,i)=>on?add('circle',{'data-chart-hover-marker':i,r:4.4,fill:i?fit:target,stroke:'var(--background)','stroke-width':1.3},tooltipGroup):null);
+      const overlay=add('rect',{x:l,y:t,width:r-l,height:b-t,fill:'transparent','data-chart-hit':'','data-chart-hover-overlay':'cross-series'});
+      function hide(){tip.hidden=true;tooltipGroup.setAttribute('visibility','hidden')}
+      function inspect(e){
+        const rect=svg.getBoundingClientRect();
+        const x=Math.min(2,Math.max(-2,((e.clientX-rect.left)*w/rect.width-X(0))*4/px));
+        const v=[x*x,model(x,n)],p=X(x);
+        guide.setAttribute('x1',p);guide.setAttribute('x2',p);
+        tooltipGroup.setAttribute('visibility','visible');
+        tip.replaceChildren();
+        function row(name,num){
+          const block=document.createElement('div');
+          for(const str of [name,fmt(num)]){const part=document.createElement('span');part.textContent=str;block.appendChild(part)}
+          tip.appendChild(block);
+        }
+        row('x',x);
+        pins.forEach((pin,i)=>{if(pin){pin.setAttribute('cx',p);pin.setAttribute('cy',Y(v[i]));row(i?'折线':'目标',v[i])}});
+        if(show[0]&&show[1]) row('误差',Math.abs(v[1]-v[0]));
+        tip.hidden=false;
+        const tw=tip.offsetWidth;
+        tip.style.left=Math.max(0,Math.min(w-tw,p+tw+14<w?p+12:p-tw-12))+'px';
+        tip.style.top=(rect.top-root.getBoundingClientRect().top+18)+'px';
+      }
+      overlay.onpointermove=e=>{if(!pinned && e.pointerType!=='touch')inspect(e)};
+      overlay.onpointerleave=()=>{if(!pinned)hide()};
+      overlay.onclick=e=>{pinned=!pinned;if(pinned)inspect(e);else hide()};
+      const samples=Array.from({length:Math.max(prev,n)+1},(_,i)=>-2+4*i/Math.max(prev,n));
+      const duration=prev!==n&&path&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches?420:0;
+      const now=performance.now();
+      function render(time){
+        const k=duration?Math.min(1,Math.max(0,(time-now)/duration)):1;
+        const q=1-(1-k)**3, y=x=>(1-q)*model(x,prev)+q*model(x,n);
+        if(path){
+          const d='M '+samples.map(x=>point(x,y(x))).join(' L ');
+          path.setAttribute('d',d);
+          if(fill)fill.setAttribute('d',d+' '+C+point(-2,4)+' Z');
+          dots.forEach((dot,j)=>dot.setAttribute('cy',Y(y(knots[j]))));
+          labels.forEach(el=>el.setAttribute('visibility',k===1?'visible':'hidden'));
+        }
+        overlay.style.pointerEvents=k===1?'auto':'none';
+        if(k<1)raf=requestAnimationFrame(render);
+      }
+      render(now);
+      const placed=[];
+      for(const el of svg.querySelectorAll('text')){
+        const box=el.getBoundingClientRect();
+        if(placed.some(o=>o.left<box.right+4&&o.right+4>box.left&&o.top<box.bottom+4&&o.bottom+4>box.top)){
+          if(labels.includes(el)) el.remove();
+        }else placed.push(box);
+      }
+    }
+    buttons.forEach(btn=>btn.onclick=()=>{
+      const prev=n;n=Number(btn.dataset.n);show[0]=show[1]=true;draw(prev);
+
+    });
+    keys.forEach((btn,i)=>btn.onclick=()=>{show[i]=!show[i];if(!show[i])show[1-i]=true;draw()});
+
+
+
+
+    draw();
+    new ResizeObserver(()=>{if(Math.floor(root.getBoundingClientRect().width)!==width)draw()}).observe(root);
+  })();
+  
+;
+
+let leaky=false,batch=32,prelu=false;
+function back(){
+ const w=+$('#backw').value,z=2*w,p=z>0?z:leaky?.01*z:0,dy=2*(p-3),s=z>0?1:z<0&&leaky?.01:0,d=dy*s*2;
+ rangePaint($('#backw'));
+ $('#backwr').textContent=fmt(w);$('#bz').textContent=fmt(z);$('#bp').textContent=fmt(p);$('#bl').textContent=fmt((p-3)**2);
+ $('#bf').innerHTML='∂L/∂w = (∂L/∂ŷ) × (∂ŷ/∂z) × (∂z/∂w)<br>　　　 = ('+fmt(dy)+') × '+s+' × 2 = '+fmt(d);
+ $('#bfinfo').textContent=(z===0?'在折点处，本实验约定局部导数取 0。':'')+'学习率取 0.1，只更新权重，下一步 w = '+fmt(w-.1*d,7)+'。';
+}
+function matrix(){
+ const box=(tag,r,c,h,w,col)=>'<div class="unitbox"><span class="boxpic" style="width:'+w+'px;height:'+h+'px;'+col+'">'+tag+'</span><b>'+r+' × '+c+'</b></div>';
+ const a='background-color:#b2eee7;color:#006457;border-color:#61cbb9',b='background-color:#ffe1bb;border-color:#ecbb81;color:#8b501c',c='background-color:#bddeff;border-color:#87c0fa;color:#22488e';
+ const w=({1:20,8:32,32:51,128:72})[batch];
+ $('#shapes').innerHTML=box('W','500','1,000',75,81,'')+'<span>×</span>'+box('X','1,000',batch,120,w,a)+'<span>+</span>'+box('b','500',1,75,21,b)+'<span>=</span>'+box('Z','500',batch,75,w,c);
+ $('#shapeinfo').textContent='输出共 '+(500*batch).toLocaleString('en-US')+' 个值。'+(batch>1?'每个神经元将自己的偏置加到该行的 '+batch+' 个输出上。':'每个神经元对一张图片给出一个值，加一次自己的偏置。');
+ $('#params').textContent='参数量 = 500 × (1,000 + 1'+(prelu?' + 1) = 501,000':') = 500,500');
+}
+function bind(sel,fn){
+ const arr=$$(sel+' button');
+ arr.forEach((btn,j)=>btn.onclick=()=>{arr.forEach((el,i)=>el.setAttribute('aria-pressed',String(i===j)));fn(j,btn)});
+}
+bind('#activation',i=>{leaky=i===1;back()});$('#backw').oninput=back;back();
+bind('#batch',(_,b)=>{batch=+b.dataset.size;matrix()});bind('#kind',i=>{prelu=i===1;matrix()});matrix();
+
+;
+
+(()=>{
+  const root=document.getElementById('gd-bowl-lab');
+  const $=s=>root.querySelector(s);
+  const scene=$('.gd-scene'),back=$('.gd-back'),layer=$('.gd-layer');
+  const prev=$('.gd-prev'),next=$('.gd-next'),play=$('.gd-play'),seek=$('#iter'),eta=$('#eta'),flat=$('.contour');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const PI=Math.PI,rt=Math.sqrt(5),max=+seek.max;
+  const ink='var(--ink)',paper='var(--paper)',warm='var(--track)',surf='var(--surface)';
+  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const total=(w,b)=>((w+b-3)**2+(3*w+b-7)**2)/2;
+  const steps=[];
+  function solve(){steps.length=0;let w=3,b=-1;
+  for(let n=0;n<=max;n++){
+    const a=w+b-3,c=3*w+b-7;
+    steps.push([w,b,total(w,b)]);
+    w-=Number(eta.value)*(a+3*c);
+    b-=Number(eta.value)*(a+c);
+  }
+  const trend=steps.map((v,i)=>[4+i*1.01,38-34*v[2]]);
+    $('#trendPath').setAttribute('d','M'+trend.join('L'));
+    $('#under').setAttribute('d','M4 41L'+trend.join('L')+'L206 41Z');
+  }solve();
+  const set=(node,attrs)=>{for(const k in attrs)node.setAttribute(k,attrs[k]);return node};
+  function add(parent,tag,attrs){
+    const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+    parent.appendChild(set(element,attrs));
+    return element;
+  }
+  const xy=p=>p[0].toFixed(2)+','+p[1].toFixed(2);
+  const path=ps=>'M'+ps.map(xy).join('L');
+  const series=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+  const poly=(g,d,stroke,width,opacity,props={})=>add(g,'path',{d,fill:'none',stroke,'stroke-width':width,opacity,...props});
+  function line(g,a,b,opacity=.3,width=1,stroke=ink){
+    return add(g,'line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke,'stroke-width':width,opacity});
+  }
+  const dot=(g,p,r,fill,stroke=paper,sw=1.3)=>add(g,'circle',{cx:p[0],cy:p[1],r,fill,stroke,'stroke-width':sw});
+  const label=(g,p,s,align='middle',tick=false)=>{
+    const el=add(g,'text',{x:p[0],y:p[1],'text-anchor':align,'font-weight':tick?400:500,class:tick?'gd-tick text-small':'text-small'});
+    el.textContent=s;return el;
+  };
+  const signed=v=>String(v).replace('-','−');
+  const lossText=v=>{
+    if(v>=.001)return v.toFixed(4);
+    const parts=v.toExponential(2).split('e-');
+    return parts[0]+'×10⁻'+String(parts[1]).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+  };
+  let current=0,frac=0,yaw=150,elev=28,px=0,proj,curve,marks=[],pathAt=[],width=0;
+  let playing=false,frame=0,last=0,elapsed=0,drag=null,ready=false;
+  const mix=(i,t)=>{
+    const [u,v]=steps[i], [r,s]=steps[Math.min(max,i+1)];
+    const W=u+(r-u)*t,B=v+(s-v)*t;
+    return [W,B,total(W,B)];
+  };
+  const refresh=()=>{
+    const [u,v,z]=steps[current];
+    $('.gd-step').textContent=current;
+    $('.gd-w').textContent=u.toFixed(3);
+    $('.gd-b').textContent=signed(v.toFixed(3));
+    $('.gd-loss').textContent=lossText(z);
+    prev.disabled=current===0;next.disabled=current===max;
+    play.innerHTML=icon(playing?"pause":"play")+(playing?'暂停':current===max?'重播':current===0?'播放':'继续');
+    seek.value=current;
+    set($('#tpoint'),{cx:4+current*1.01,cy:38-34*z});
+    const rate=+eta.value;
+    $('#readeta').textContent=rate.toFixed(2);rangePaint(eta);rangePaint(seek);
+    const q=steps[Math.min(current+1,max)],a=u+v-3,c=3*u+v-7;
+    const fs=x=>fmt(x,7);
+    document.querySelector('#stepdesc').textContent=current===max?'已完成 200 步。把进度拖回开头，调整学习率，比较相同步数下的损失。':'第 '+current+' 步的两个预测误差分别为 '+fs(a)+' 和 '+fs(c)+'。用同一组旧参数求出两个偏导，再同时更新。';
+    document.querySelector('#stepmath').innerHTML=current===max?'最终均方误差 L ≈ '+lossText(z):'w′ ≈ '+fs(u)+' − '+rate.toFixed(2)+' × ('+fs(a+3*c)+') ≈ '+fs(q[0])+'<br>b′ ≈ '+fs(v)+' − '+rate.toFixed(2)+' × ('+fs(a+c)+') ≈ '+fs(q[1]);
+    if(!flat.hasAttribute('hidden'))renderFlat(0);
+
+    seek.setAttribute('aria-valuetext','第 '+current+' 步，共 '+max+' 步');
+    if(!playing)$('.gd-spoken').textContent='第 '+current+' 步，权重 '+u.toFixed(3)+'，偏置 '+v.toFixed(3)+'，均方误差 '+lossText(z);
+  };
+  function move(t=0){
+    frac=t;
+    if(!flat.hasAttribute('hidden')){renderFlat(t);return}
+    if(!proj)return;
+    const [u,v,z]=mix(current,t),p=proj(u,v,z),foot=proj(u,v,0);
+    set($('.gd-drop'),{d:'M'+xy(p)+'L'+xy(foot)});
+    set($('.gd-foot'),{cx:foot[0],cy:foot[1]});
+    let d=pathAt[current];
+    if(t>0 && current<max)d+=curve(current,t);
+    set($('.gd-past'),{d});set($('.gd-past-halo'),{d});
+    for(const [node,i] of marks)node.setAttribute('visibility',i<=current?'visible':'hidden');
+    set($('.gd-marker'),{transform:'translate('+xy(p)+')'});
+  }
+  function draw(){
+    if(!flat.hasAttribute('hidden')){flatBase();return} const W=scene.clientWidth;
+    if(W<1)return;
+    width=W;
+    const small=W<480,compact=W<375;
+    const az=yaw*PI/180,tilt=elev*PI/180;
+    const C=Math.cos(az),S=Math.sin(az),sn=Math.sin(tilt),cs=Math.cos(tilt);
+    const R=1.18,M=R*R,F=1.2*rt,zscale=1.83*cs;
+    const reach=F*(Math.abs(C)+Math.abs(S));
+    const left=small?34:47,right=small?20:30,top=small?30:34,bottom=small?43:49;
+    const hh=reach*sn,cap=zscale*M;
+    const head=R*rt*Math.sqrt(1+4*C*S/rt)*sn+cap;
+    const leftDepth=(Math.abs(C)-Math.abs(S))*F*sn*(C*S>0?-1:1);
+    const extent=Math.max(head,hh,cap+leftDepth,cap+Math.abs(leftDepth)*.4);
+    px=Math.min((W-left-right)/(2*reach),(Math.min(root.classList.contains("enlarged")?645:Math.min(458,Math.max(354,window.innerHeight*.51)),W*.68+98)-top-bottom)/(hh+extent));
+    const ox=(W+left-right)/2,oy=top+px*extent,H=Math.ceil(oy+px*hh+bottom);
+    set(scene,{viewBox:'0 0 '+W+' '+H,height:H});
+    const screen=(x,d,l)=>[ox+px*x,oy+px*(sn*d-zscale*l)];
+    proj=(u,v,l=0)=>{
+      const X=rt*(u-2),Y=v-1;
+      return screen(C*X+S*Y,S*X-C*Y,l);
+    };
+    back.replaceChildren();layer.replaceChildren();
+    const u0=S>=0?3.2:.8,v0=C<=0?1+F:1-F;
+    const u1=4-u0,v1=2-v0;
+    const near=proj(u0,v0),side1=proj(u1,v0),side2=proj(u0,v1),far=proj(u1,v1);
+    const side=side1[0]<side2[0]?[u1,v0]:[u0,v1];
+    const anchor=proj(...side),peak=proj(...side,M);
+    const base=add(back,'g',{});
+    add(base,'path',{d:path([near,side1,far,side2])+'Z',fill:surf,'fill-opacity':.022,stroke:ink,'stroke-opacity':.19});
+    for(let i=-5;i<=5;i++)line(base,proj(2+i*.2,v0),proj(2+i*.2,v1),i===0?.17:.085);
+    for(let i=-5;i<=5;i++)line(base,proj(u0,1+i*.5),proj(u1,1+i*.5),i===0?.17:.085);
+    const wall=add(back,'g',{});
+    line(wall,anchor,peak,.48,1.15);
+    const lossLabel=label(wall,[Math.max(27,peak[0]),peak[1]-16],'损失 L');
+    lossLabel.setAttribute('class','axis-title text-small');lossLabel.setAttribute('data-axis','z');
+    for(const val of (small?[0,1]:[0,.5,1])){
+      const [x,y]=proj(...side,val);
+      line(wall,[x-4,y],[x,y],.52);
+      label(wall,[x-7,y],val,'end',true);
+    }
+    const edge=(isW)=>{
+      const p=isW?side1:side2,k=p[0]<near[0]?-1:1;
+      const dx=p[0]-near[0],dy=p[1]-near[1],len=Math.hypot(dx,dy);
+      const normal=[k*(-dy)/len,Math.abs(dx)/len];
+      const values=isW?(len>240?[1,1.5,2,2.5,3]:len>126?[1,2,3]:[2]):(len>225?[-1,0,1,2,3]:len>109?[-1,1,3]:[1]);
+      line(wall,p,near,.4,1.05);
+      const point=v=>isW?proj(v,v0):proj(u0,v);
+      for(const v of values){
+        const q=point(v),at=l=>[q[0]+normal[0]*l,q[1]+normal[1]*l];
+        line(wall,q,at(4),.37);
+        const t=at(14);
+        if(t[0]<anchor[0]+14&&Math.abs(t[1]-anchor[1])<17)continue;
+        label(wall,t,signed(v),'middle',true);
+      }
+      const pos=[clamp(near[0]+dx*.53+normal[0]*35,28,W-28),near[1]+dy*.53+normal[1]*35];
+      const axis=label(wall,pos,isW?'权重 w':'偏置 b');
+      set(axis,{class:'text-small axis-title','data-axis':isW?'x':'y'});
+    };
+    edge(true);edge(false);
+    // In scaled coordinates X = sqrt(5)(w-2), Y = b-1, a horizontal
+    // slice of the exact quadratic is an ellipse. Split the visible
+    // surface at its projected tangent to show a translucent front wall.
+    const r=2/rt, beta=1-2*r*C*S,gamma=r*(C*C-S*S)/beta;
+    const xmax=R*Math.sqrt(5*beta),depth=R/Math.sqrt(beta);
+    const tangent=sn/(2*zscale*beta);
+    const sample=(t,mode)=>{
+      const a=(t-.5)*PI,x=xmax*Math.sin(a),span=depth*Math.cos(a);
+      const q=mode===0?Math.min(span,tangent):mode*span;
+      const loss=mode===0?M-(span*span-q*q)*beta:M;
+      return screen(x,gamma*x+q,loss);
+    };
+    const farRim=series(128,t=>sample(t,-1)),frontRim=series(128,t=>sample(t,1)),fold=series(128,t=>sample(t,0));
+    const slope=gamma*sn;
+    function grad(el,from,to){
+      const p=1+slope*slope;
+      set($(el),{x1:ox-px*slope*from/p,y1:oy+px*from/p,x2:ox-px*slope*to/p,y2:oy+px*to/p});
+    }
+    grad('#gdb-inner',-cap-sn*depth,0);
+    grad('#gdb-glass',-cap+sn*depth,0);
+    const body=add(back,'g',{});
+    const shape=(a,d)=>path(a)+'L'+d.slice().reverse().map(xy).join('L')+'Z';
+    add(body,'path',{d:shape(farRim,fold),fill:'url(#gdb-inner)','fill-opacity':.94});
+    const front=add(layer,'g',{});
+    add(front,'path',{d:shape(frontRim,fold),fill:'url(#gdb-glass)'});
+    const inside=[[],[]],outside=[[],[]];
+    function grid(points,kind){
+      let lastSide=-1;
+      for(let j=1;j<points.length;j++){
+        const a=points[j-1],q=points[j],X=(a[0]+q[0])/2,Y=(a[1]+q[1])/2;
+        const side=(S*X-C*Y-gamma*(C*X+S*Y))>tangent?1:0;
+        const drawPoint=([x,y])=>xy(screen(C*x+S*y,S*x-C*y,x*x+y*y+2*r*x*y));
+        (side?outside:inside)[kind].push((side===lastSide?'L':'M'+drawPoint(a)+'L')+drawPoint(q));
+        lastSide=side;
+      }
+    }
+    for(const swap of [false,true]){
+      const delta=swap?.25:rt*.1,N=Math.floor(R*rt/delta);
+      for(let i=-N;i<=N;i++){
+        const X=i*delta,spread=Math.sqrt(M-X*X/5);
+        grid(series(42,t=>{
+          const Y=-r*X+(2*t-1)*spread;
+          return swap?[Y,X]:[X,Y];
+        }),0);
+      }
+    }
+    for(let j=1;j<=5;j++){
+      const rad=Math.sqrt(j*.25);
+      grid(series(128,t=>{
+        const x=rad*Math.cos(2*PI*t),y=rad*Math.sin(2*PI*t);
+        return [rt*x,y-2*x];
+      }),1);
+    }
+    poly(body,inside[0].join(''),'#343687',small?.65:.8,.33);
+    poly(body,inside[1].join(''),paper,1.15,.66);
+    poly(body,path(farRim),surf,1.5,.86);
+    poly(front,outside[0].join(''),surf,.8,.34);
+    poly(front,outside[1].join(''),surf,.86,.31);
+    poly(front,path(frontRim),surf,1.05,.62);
+    poly(front,path(fold),surf,1.05,.48);
+    // Each descent update is a straight line in (w,b). Its lift
+    // onto the quadratic is exactly a quadratic Bézier segment.
+    const pos=i=>proj(...steps[i]);
+    curve=(i,t)=>{
+      const a=pos(i),m=proj(...mix(i,t/2)),c=proj(...mix(i,t));
+      const ctrl=[2*m[0]-(a[0]+c[0])/2,2*m[1]-(a[1]+c[1])/2];
+      return 'Q'+xy(ctrl)+' '+xy(c);
+    };
+    pathAt=['M'+xy(pos(0))];
+    for(let i=0;i<max;i++)pathAt.push(pathAt[i]+curve(i,1));
+    const begin=pos(0),end=proj(2,1),rightward=begin[0]<end[0];
+    poly(layer,pathAt[max],paper,3.4,.76);
+    poly(layer,pathAt[max],warm,2,.87,{'stroke-dasharray':'4 4'});
+    const pLayer=$('.gd-points');pLayer.replaceChildren();marks=[];
+    let prior=begin;
+    for(const i of [1,2,3,4,5,7,10,14,19,25,33,43,56,72,90,120]){
+      const pt=pos(i);
+      if(Math.hypot(pt[0]-prior[0],pt[1]-prior[1])<8||Math.hypot(pt[0]-ox,pt[1]-oy)<15)continue;
+      marks.push([dot(pLayer,pt,2.65,warm,paper,1),i]);prior=pt;
+    }
+    dot(pLayer,begin,4.4,paper,ink,1.6);
+    const target=add(pLayer,'g',{transform:'translate('+xy(end)+')'});
+    dot(target,[0,0],10.5,'none',paper,4);
+    dot(target,[0,0],10.5,'none',ink,1.6);
+    dot(target,[0,0],4.5,ink,paper,1.3);
+    const tag=(p,x,y,text,align)=>{
+      const group=add(layer,'g',{});
+      const txt=label(group,[x,y],text,align),box=txt.getBBox();
+      const edgeX=clamp(p[0],box.x,box.x+box.width);
+      const edgeY=clamp(p[1],box.y,box.y+box.height);
+      const leader=line(group,p,[edgeX,edgeY],.62,1);
+      group.insertBefore(leader,txt);
+      const bg=add(group,'rect',{x:box.x-4,y:box.y-2,width:box.width+8,height:box.height+4,rx:3,fill:paper,'fill-opacity':.92});
+      group.insertBefore(bg,txt);
+    };
+    const off=rightward?1:-1;
+    const short=compact||Math.abs(begin[0]-ox)<66;
+    let startX=clamp(begin[0]+off*(small?12:18),short?23:49,W-(short?23:49));
+    let startY=Math.max(15,begin[1]-(small?31:39));
+    if(startX<peak[0]+(short?49:78)&&startY>=peak[1]-38)startX=peak[0]+(short?49:78);
+    if(startY>oy-23&&Math.abs(startX-ox)<90)startY=oy-35;
+    tag(begin,startX,startY,short?'起点':'起点 (3, −1)','middle');
+    const smallEnd=compact||W<420;
+    tag(end,ox+off*(small?26:42),oy+(small?14:22),smallEnd?'最低点':'最低点 (2, 1)',rightward?'start':'end');
+    const bounds=[];
+    const occupy=(node,optional=false)=>{
+      const bb=node.getBBox(),{x,y,width:w,height:h}=bb;
+      if(optional&&(x<1||x+w>W-1||bounds.some(([l,t,r,b])=>x<r+3&&x+w>l-3&&y<b+3&&y+h>t-3))){
+        node.setAttribute('visibility','hidden');
+      }else bounds.push([x,y,x+w,y+h]);
+    };
+    for(const el of layer.querySelectorAll('text'))occupy(el);
+    for(const el of back.querySelectorAll('.axis-title'))occupy(el);
+    for(const el of back.querySelectorAll('.gd-tick'))occupy(el,true);
+    move(frac);
+  }
+
+  const save=()=>{}; scene.setAttribute('tabindex','0');scene.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();yaw+=e.key==='ArrowLeft'?-6:e.key==='ArrowRight'?6:0;elev=clamp(elev+(e.key==='ArrowUp'?4:e.key==='ArrowDown'?-4:0),15,72);schedule()});
+  let fp=null,flatTrack,flatPoint;
+  function flatBase(){
+    const W=flat.clientWidth;if(W<5)return;
+    const H=Math.min(408,Math.round(W*.65+32)),x0=42,x1=W-18,y0=16,y1=H-45;
+    set(flat,{viewBox:'0 0 '+W+' '+H,height:H});flat.replaceChildren();
+    fp=(u,v)=>[x0+(u-.8)/2.4*(x1-x0),y1-(v+1.7)/5.4*(y1-y0)];
+    for(let t=9;t>0;t--){
+      const rad=Math.sqrt(t/7);
+      const ps=series(160,k=>{const x=rad*Math.cos(k*PI*2);return fp(2+x,1+rad*Math.sin(k*PI*2)-2*x)});
+      add(flat,'path',{d:path(ps)+'Z',fill:'hsl('+(176+t*7)+' 80% '+(78+t*1.6)+'%)',stroke:'#655ad2','stroke-width':.8});
+    }
+    for(const x of [1,1.5,2,2.5,3]){const [a]=fp(x,0);line(flat,[a,y0],[a,y1],.13);label(flat,[a,y1+14],x)}
+    for(const b of [-1,0,1,2,3]){const [,v]=fp(0,b);line(flat,[x0,v],[x1,v],.13);label(flat,[x0-12,v],signed(b))}
+    label(flat,[(x0+x1)/2,y1+35],'权重 w');label(flat,[x0+18,y0+9],'偏置 b');
+    const pts=steps.map(s=>fp(...s));
+    poly(flat,path(pts),warm,1.7,.75,{'stroke-dasharray':'4 5'});
+    dot(flat,fp(2,1),8,ink,paper,2);dot(flat,fp(2,1),3,paper,ink,1);
+    dot(flat,pts[0],5,paper,ink,1.3);
+    flatTrack=poly(flat,'',warm,2.8,1);
+    flatPoint=dot(flat,[0,0],7,warm,paper,2);renderFlat(frac);
+  }
+  function renderFlat(t){
+    if(!fp)return;
+    const p=fp(...mix(current,t)),history=steps.slice(0,current+1).map(s=>fp(...s));
+    set(flatTrack,{d:path([...history,p])});set(flatPoint,{cx:p[0],cy:p[1]});
+  }
+  const duration=i=>i<2?1950:i<4?920:i<10?430:i<30?176:i<60?84:i<100?42:22;
+  function advance(now){
+    if(!playing)return;
+    if(last&&!document.hidden)elapsed+=Math.min(85,now-last);
+    last=now;
+    const before=current;
+    while(current<max&&elapsed>=duration(current)){
+      elapsed-=duration(current);current++;
+    }
+    if(current===max){playing=false;move(0);refresh();save();return}
+    if(before!==current)refresh();
+    const t=clamp(elapsed/duration(current),0,1);
+    const f=current<4?clamp((t-.2)/.65,0,1):t;
+    move(reduced.matches?0:current<4?f*f*(3-2*f):f);
+    frame=requestAnimationFrame(advance);
+  }
+  function pause(){
+    ready=true;playing=false;last=0;elapsed=0;cancelAnimationFrame(frame);
+  }
+  function go(n){
+    pause();current=clamp(n,0,max);move();refresh();
+  }
+  function run(){
+    if(current===max)current=0;
+    pause();playing=true;move();refresh();
+    frame=requestAnimationFrame(advance);
+  }
+  prev.onclick=()=>{go(current-1);save()};
+  next.onclick=()=>{go(current+1);save()};
+  play.onclick=()=>{
+    if(playing)go(current+(frac>=.5?1:0));
+    else run();
+    save();
+  };
+  seek.oninput=()=>go(+seek.value);seek.onchange=save;
+  scene.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    drag=[e.pointerId,e.clientX,e.clientY,yaw,elev];scene.setPointerCapture(e.pointerId);
+  });
+  let redraw=0;
+  function schedule(){
+    if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;draw()});
+  }
+  scene.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag[0])return;
+    yaw=drag[3]+(e.clientX-drag[1])*210/Math.max(315,width);
+    elev=clamp(drag[4]+(e.clientY-drag[2])*.27,15,72);schedule();
+  });
+  scene.addEventListener('lostpointercapture',()=>{drag=null;save()});
+
+  function changeView(useFlat){
+    scene.toggleAttribute('hidden',useFlat);flat.toggleAttribute('hidden',!useFlat);
+    $('#surface').setAttribute('aria-pressed',String(!useFlat));$('#flat').setAttribute('aria-pressed',String(useFlat));
+    $('#dragtip').hidden=useFlat;draw();
+  }
+  $('#flat').onclick=()=>changeView(true);$('#surface').onclick=()=>changeView(false);
+  function enlarge(value){
+    root.classList.toggle('enlarged',value);
+    $('#expand').innerHTML=icon(value?'shrink':'expand');
+    $('#expand').title=value?'退出放大':'放大实验';$('#expand').setAttribute('aria-label',$('#expand').title);
+    document.body.style.overflow=value?'hidden':'';draw()
+  }
+  $('#expand').onclick=()=>enlarge(!root.classList.contains('enlarged'));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('enlarged'))enlarge(false)});
+  eta.oninput=()=>{pause();solve();frac=0;draw();go(current)};
+  $('#reset').onclick=()=>{pause();eta.value='0.10';yaw=150;elev=28;solve();go(0);changeView(false)};
+  root.stopMotion=()=>{if(playing)go(current);if(root.classList.contains('enlarged'))enlarge(false)};
+  refresh();draw();
+  new ResizeObserver(()=>{if(root.clientWidth)schedule()}).observe(root.querySelector('.scene-box'));
+})();
+;
+
+let stars=new Set(read('favorites',[])),passed=new Set(read('passed',[]));
+const labels=['第 1 章','第 2 章','第 3 章','第 4 章','第 5 章'];
+const addr=(c,m=0)=>'#ch'+(c+1)+'/'+tabIDs[m];
+const closeMenu=()=>{ $('#sidebar').classList.remove('open');$('#shade').classList.remove('open');$('#mobile').setAttribute('aria-expanded','false')};
+$('#shade').onclick=closeMenu;
+$('#mobile').onclick=()=>{$('#sidebar').classList.add('open');$('#shade').classList.add('open');$('#mobile').setAttribute('aria-expanded','true');$('#search').focus()};
+function decorate(){ $$('[data-i]').forEach(el=>{el.outerHTML=icon(el.dataset.i)})}
+function nav(){
+ $('#chapters').innerHTML=titles.map((t,i)=>'<a href="'+addr(i)+'" class="sideitem '+(i===chapter?'active':'')+'" '+(i===chapter?'aria-current="page"':'')+'>'+icon(navIcons[i])+t+(passed.has(i)?'<span class="tick" title="自测通过">'+icon('check')+'</span>':'')+'</a>').join('');
+ $('#done').textContent=passed.size+' / 5 章';
+ $('.progress span').style.width=passed.size*20+'%';
+ const f=stars.has(chapter);
+ $('#fav').classList.toggle('marked',f);$('#fav').setAttribute('aria-pressed',f);
+ $('#fav').setAttribute('aria-label',f?'取消收藏':'收藏本章');$('#fav').title=f?'取消收藏':'收藏本章';
+ $('#fav').innerHTML=icon('bookmark')+'<span>'+(f?'已收藏':'收藏')+'</span>';
+ $('#nstar').textContent=stars.size||'';
+ $('#crumb').textContent=labels[chapter];
+}
+$('#fav').onclick=()=>{if(stars.has(chapter))stars.delete(chapter);else stars.add(chapter);write('favorites',[...stars]);nav()};
+const host=$('#body');
+function showNotes(d){
+ host.innerHTML='<article class="article">'+d.notes.map(([s,...ps])=>'<section><h2>'+s+'</h2>'+ps.map(p=>p[0]==='='?'<div class="math">'+p.slice(1)+'</div>':'<p>'+p+'</p>').join('')+'</section>').join('')+'<button class="btn" data-link="test">做本章自测</button></article>';
+}
+function showCode(d){
+ const hi=d.code.split('\n').map(line=>{
+   const idx=line.indexOf('//');
+   return esc(idx<0?line:line.slice(0,idx)).replace(/\b(int|double|using|namespace|const|for|if|break|return|vector|include|auto|void)\b/g,'<span class="kw">$1</span>')+(idx<0?'':'<span class="com">'+esc(line.slice(idx))+'</span>');
+ }).join('\n');
+ host.innerHTML='<article class="article"><div class="codebox"><div>C++17<button id="copy">'+icon('copy')+'复制代码</button></div><pre><code>'+hi+'</code></pre></div><section><h2>运行结果</h2><p>'+esc(d.out)+'</p></section></article>';
+ const btn=$('#copy');btn.onclick=async()=>{
+   try{await navigator.clipboard.writeText(d.code);btn.textContent='已复制'}
+   catch{const r=document.createRange();r.selectNodeContents(host.querySelector('code'));const s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='已选中，请复制'}
+   setTimeout(()=>btn.innerHTML=icon('copy')+'复制代码',2000);
+ };
+}
+function quiz(d){
+ host.innerHTML='<form class="quiz article">'+d.quiz.map(([q,a],i)=>'<fieldset><legend>'+(i+1)+'．'+q+'</legend>'+a.map((v,j)=>'<label><input type="radio" name="q'+i+'" value="'+j+'" required>'+esc(v)+'</label>').join('')+'<p class="fb" aria-live="polite"></p></fieldset>').join('')+'<div class="buttons"><button type="submit" class="btn primary">核对答案</button><button class="btn" type="reset">重新作答</button><span id="result" role="status"></span></div></form>';
+ const form=host.querySelector('form');
+ form.onreset=form.onchange=()=>{$$('.fb').forEach(el=>el.textContent='');$('#result').textContent=''};
+ form.onsubmit=e=>{
+   e.preventDefault();let count=0;
+   d.quiz.forEach(([q,opts,answer,why],i)=>{
+     const ok=+form.elements['q'+i].value===answer;count+=+ok;
+     const el=$$('.fb')[i];el.className='fb '+(ok?'good':'try');el.textContent=(ok?'答对了。':'再想想。')+why;
+   });
+   const all=count===d.quiz.length;
+   $('#result').textContent=all?'本章自测已通过':'答对 '+count+' / '+d.quiz.length+' 题';
+   if(all){passed.add(chapter);write('passed',[...passed]);nav()}
+ };
+}
+function render(){
+ $('#gd-bowl-lab').stopMotion?.();
+ const m=location.hash.match(/^#ch([1-5])\/(lab|notes|code|test)$/);
+ chapter=m?Number(m[1])-1:2;mode=m?tabIDs.indexOf(m[2]):0;
+ nav();closeMenu();
+ $('h1').textContent=titles[chapter];document.title=titles[chapter]+' · AI 学习与科研笔记';
+ $('.lead').textContent=leads[chapter];
+ $('.tabs').innerHTML=lessonTabs.map((t,i)=>'<button id="t'+i+'" role="tab" data-link="'+tabIDs[i]+'" aria-controls="body" aria-selected="'+(mode===i)+'">'+icon(choices[i])+t+'</button>').join('');
+ host.setAttribute('aria-labelledby','t'+mode);
+ const prev=host.querySelector('[id^=exp]');
+ if(prev){prev.hidden=true;$('#park').append(prev)}
+ host.replaceChildren();const d=data[chapter];
+ if(mode===0){const exp=$('#exp'+chapter);host.append(exp);exp.hidden=false}
+ if(mode===1)showNotes(d);
+ if(mode===2)showCode(d);
+ if(mode===3)quiz(d);
+ window.scrollTo(0,0);
+}
+const modal=$('#modal'),rows=$('#rows'),query=$('#q');
+function list(){
+ const q=query.value.trim().toLowerCase();
+ const result=[];
+ data.forEach((d,j)=>{
+  if(!q||titles[j].toLowerCase().includes(q)||leads[j].toLowerCase().includes(q))result.push([j,0,labels[j]+'　'+titles[j],leads[j]]);
+  if(q)d.notes.forEach(([title,...p])=>{if([title,...p].join(' ').toLowerCase().includes(q))result.push([j,1,title,titles[j]+' · 原理推导'])});
+  if(q&&d.code.toLowerCase().includes(q))result.push([j,2,titles[j],'C++ 代码']);
+ });
+ rows.innerHTML=result.map(([i,m,s,t])=>'<a href="'+addr(i,m)+'" data-title="'+esc(s)+'"><strong>'+esc(s)+'</strong><small>'+esc(t)+'</small></a>').join('')||'<p>没找到相关内容。试试“斜率”或“偏置”。</p>';
+}
+const roadmap=[['机器学习','用分类器做出预测，手算一次损失和参数更新。'],['神经网络','理解反向传播，用 PyTorch 写出训练与验证循环。'],['模型结构','学习 CNN、ResNet 和 Transformer，跟踪逐层输入输出形状。'],['论文复现','对照论文和代码复现一张结果表，解释差异。'],['研究设计','提出可以被实验推翻的假设，设计对照与消融实验。'],['写作投稿','组织证据，讲清研究结论、局限和可复现的实验条件。']];
+function dialog(which){
+ closeMenu();query.hidden=which!=='search';
+ modal.querySelector('h2').textContent={search:'搜索笔记',stars:'我的收藏',road:'从基础到论文投稿'}[which];
+ if(which==='search'){query.value='';list()}
+ if(which==='stars')rows.innerHTML=[...stars].map(i=>'<a href="'+addr(i)+'"><strong>'+labels[i]+'　'+titles[i]+'</strong><small>'+leads[i]+'</small></a>').join('')||'<p>还没有收藏。点章节右上角的书签，就能在这里找到它。</p>';
+ if(which==='road')rows.innerHTML=roadmap.map(([s,t],i)=>'<div class="route"><strong>'+s+'</strong><small>'+t+'</small>'+(i===0?'<a href="#ch1/lab">学习线性分类器</a>':i===1?'<a href="#ch4/lab">学习反向传播</a>':'')+'</div>').join('');
+ if(!modal.open)modal.showModal();if(!query.hidden)query.focus();
+}
+for(const id of ['search','road','stars'])$('#'+id).onclick=()=>dialog(id);
+query.oninput=list;query.onkeydown=e=>{if(e.key==='Enter')rows.querySelector('a')?.click()};
+$('#close').onclick=()=>modal.close();
+modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()};
+document.addEventListener('click',e=>{
+ const action=e.target.closest('[data-link]');if(action){location.hash=addr(chapter,tabIDs.indexOf(action.dataset.link));return}
+ const a=e.target.closest('a[href^="#ch"]');if(!a)return;
+ closeMenu();modal.close();
+ const title=a.dataset.title;
+ if(location.hash===a.hash)render();
+ if(title&&a.hash.endsWith('notes'))setTimeout(()=>{const h=$$('.article h2').find(h=>h.textContent===title);if(h)h.scrollIntoView({block:'start'})},80);
+});
+document.addEventListener('keydown',e=>{
+ if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();dialog('search')}
+ if(e.key==='Escape')closeMenu();
+ if(e.target.getAttribute?.('role')==='tab'&&['ArrowLeft','ArrowRight'].includes(e.key)){
+ e.preventDefault();const i=(mode+(e.key==='ArrowRight'?1:3))%4;location.hash=addr(chapter,i);setTimeout(()=>$('#t'+i).focus(),50)}
+});
+window.addEventListener('hashchange',render);
+$('#offline').onclick=()=>{
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([raw],{type:'text/html;charset=utf-8'}));
+ a.href=url;a.download='AI学习与科研笔记-交互版.html';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+decorate();render();
+
+</script></body></html>
