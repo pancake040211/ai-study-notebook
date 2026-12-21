@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI 学习与科研笔记</title>
-<meta name="description" content="从九个像素到矩阵运算，用五组交互实验理解机器学习。">
+<meta name="description" content="从九个像素到批量反向传播，用七组交互实验理解机器学习。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23524bea'/%3E%3Cpath d='M6 19l12 6 12-6M6 24l12 6 12-6M6 13l12-6 12 6-12 6Z' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
 <style data-lesson>
@@ -222,7 +222,31 @@ input[type=range]{margin-block:17px 13px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media print{aside,header,.tabs,button,.ctl-play{display:none!important}main{margin:0}.wrap{width:100%}.board{break-inside:avoid}}
 </style>
-</head>
+<style data-lesson>.course-link{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
+#forces{display:grid;gap:17px}
+.forceLine{display:flex;justify-content:space-between;color:var(--mid);font-size:.93rem;gap:7px;flex-wrap:wrap}
+.forceLine b{color:var(--dark);font-weight:550}
+.forceBar{height:12px;position:relative;background:#f1f4fa;border-radius:6px;margin-top:8px}
+.forceBar:after{content:"";position:absolute;width:2px;left:calc(50% - 1px);top:-3px;bottom:-3px;background:#8b93ab}
+.forceBar i{position:absolute;height:100%;background:#008779;border-radius:5px}
+.forceBar i.left{background:#de762f}
+#forces>div:last-child i{background:var(--blue)}
+#gradMatrices{display:flex;align-items:center;justify-content:center;gap:clamp(6px,1.6vw,25px);margin:26px 0;font-size:1.12rem}
+.gradGroup{text-align:center;font-variant-numeric:tabular-nums}
+.gradGroup small{display:block;margin-bottom:10px;color:var(--mid);font-weight:600}
+.gradArray{display:grid;gap:4px;grid-template-columns:repeat(2,1fr);padding:4px 7px;border-inline:2px solid #b7bfd6;border-radius:6px}
+.gradArray.one{grid-template-columns:1fr}
+.gradArray>*{display:grid;place-items:center;width:clamp(34px,4.1vw,52px);aspect-ratio:1;border-radius:7px;background:#f3f5fa;font-size:1.05rem}
+.gradArray button{color:var(--blue);border:1px solid #cbc9fc;background:#f7f7ff}
+.gradArray button:hover{border-color:var(--blue)}
+.gradArray button[aria-pressed=true]{color:white;background:var(--blue);border-color:var(--blue)}
+.termA{background:#cdf4ed;color:#005a52}
+.termB{background:#ffe4c6;color:#863e06}
+#gradCalc span{display:inline-block;padding:0 6px;border-radius:5px}
+#gradAxis{margin-top:15px}
+@media(max-width:540px){#gradMatrices{gap:4px;font-size:.93rem}.gradArray{gap:2px;padding:3px}.gradArray>*{width:clamp(26px,8vw,40px);font-size:.94rem}#gradCalc{font-size:1.03rem;padding:12px}.gradGroup small{font-size:.83rem}.forceLine{font-size:.82rem}}
+@media(max-height:850px){aside .group{margin-block:18px 7px}aside .sideitem{padding-block:9px}aside .sidefooter{padding-top:25px}}
+</style></head>
 <body>
 <style data-lesson>@media(min-width:956px) and (max-height:808px){header{height:60px}.wrap{padding-top:20px}.lead{margin-top:6px}.tabs{margin-top:13px}.tabs button{padding-bottom:12px}#body{margin-top:18px}.controls{padding:20px 22px;gap:16px}.canvas-area{padding:13px 16px}.ctl-read{gap:10px;padding-top:11px}}@media(max-width:735px){.controls>div{min-width:0}.controls{row-gap:14px}}@media(min-width:511px) and (max-width:700px){.shapes{gap:6px}.unitbox b{font-size:.81rem}}.viewbar{position:relative;z-index:1}.gd-scene:focus-visible{outline:2px solid #8582ee}.quiz button[type=submit]{min-height:42px}.plotfoot{position:relative}</style><div id="shade"></div>
 <aside id="sidebar" aria-label="笔记目录">
@@ -403,17 +427,44 @@ input[type=range]{margin-block:17px 13px}
 <div class="explain"><h2><i data-i="bulb"></i>损失为正，梯度也能为零</h2><p>把 w 拖到 −1，依次试试两种激活函数。两次都预测错了，但只有 Leaky ReLU 在负半轴还保留 0.01 的斜率，让权重有机会继续更新。</p><button data-link="notes" class="jump">查看三个因子的推导</button></div></div>
 <div id="exp4" hidden>
 <div class="board general"><h2>一次输入多少张图片？</h2>
-<div class="buttons" id="batch"><button class="btn" data-size="1" aria-pressed="false">1 张</button><button class="btn" data-size="8" aria-pressed="false">8 张</button><button class="btn" data-size="32" aria-pressed="true">32 张</button><button class="btn" data-size="128" aria-pressed="false">128 张</button></div>
+<div class="buttons" id="batch"><button class="btn" data-size="1" aria-pressed="false">1 张</button><button class="btn" data-size="8" aria-pressed="false">8 张</button><button class="btn" data-size="32" aria-pressed="true">32 张</button><button class="btn" data-size="128" aria-pressed="false">128 张</button><button class="btn" data-size="1024" aria-pressed="false">1,024 张</button></div>
 <div class="shapes" id="shapes"></div>
 <p id="shapeinfo"></p>
 <div class="buttons" id="kind"><button class="btn" aria-pressed="true">ReLU</button><button class="btn" aria-pressed="false">独立 PReLU</button></div>
 <div class="math" id="params" aria-live="polite"></div>
 </div><div class="explain"><h2><i data-i="bulb"></i>为什么只增加了列数？</h2><p>每张图片占一列，所有图片共用同一组权重。这里用矩阵的行表示神经元，用列表示样本，色块的大小仅示意形状。更大的批量会增加计算量和中间结果占用的内存，参数量保持不变。</p><button data-link="code" class="jump">用循环实现广播</button></div></div>
+<div id="exp5" hidden>
+ <div class="board general">
+  <h2>同一个权重，两种更新方向</h2>
+  <p>用 ŷ = wx 预测 A (1, 3) 和 B (2, 3)。每条色带表示负梯度，左移表示减小 w，右移表示增大 w。</p>
+  <div class="level"><div class="pair"><label for="commonW">共享权重 w</label><output id="commonVal" for="commonW"></output></div>
+   <input type="range" id="commonW" min="1" max="3.5" step=".05" value="2">
+   <div class="ends"><span>1</span><span>3.5</span></div>
+  </div>
+  <div id="forces"></div>
+  <div class="buttons" id="presets"><button class="btn" data-w="1.5">B 预测正确</button><button class="btn" data-w="2">回到 w = 2</button><button class="btn" data-w="3">A 预测正确</button></div>
+  <div class="math" id="gradMean" aria-live="polite"></div>
+ </div>
+ <div class="explain"><h2><i data-i="bulb"></i>两个梯度方向相反，模型就不够用吗？</h2><p>分别让 A 和 B 预测正确，比较两次需要的 w。再想想，允许直线上下平移之后，能不能同时经过两个点？</p><button class="jump" data-link="notes">比较三种拟合条件</button></div>
+</div>
+<div id="exp6" hidden>
+ <div class="board general">
+  <h2>每个梯度元素从哪里来？</h2>
+  <p>每列是一张图。选择要看的梯度，再点结果矩阵中的数字。两种颜色对应下方算式里的两项。</p>
+  <div class="buttons" id="gradPick"><button class="btn" aria-pressed="true">权重 dW</button><button class="btn" aria-pressed="false">偏置 db</button><button class="btn" aria-pressed="false">输入 dX</button></div>
+  <div id="gradMatrices"></div>
+  <div id="gradCalc" class="math" aria-live="polite"></div>
+  <p id="gradAxis"></p>
+ </div>
+ <div class="explain"><h2><i data-i="bulb"></i>两次求和，沿着不同的方向</h2><p>比较 dW 和 dX 的左上角。算权重梯度时，同一个参数收到两张图的贡献。算输入梯度时，同一张图的一个输入收到两个输出的贡献。</p><button class="jump" data-link="code">查看 C++ 中的三层循环</button></div>
+</div>
 </div><script id="lesson-main">
 
 const template=document.documentElement.cloneNode(true);template.querySelectorAll('script:not(#lesson-main),iframe,link:not([rel=icon]),base,meta[http-equiv],style:not([data-lesson])').forEach(el=>el.remove());const raw='<!doctype html>\n'+template.outerHTML;
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const paths={
+balance:'M3 12h18M3 12l4-4m-4 4 4 4m14-4-4-4m4 4-4 4M12 4v16',
+cells:'M3 3h18v18H3z M3 12h18M12 3v18M6 7.5h3M15 16.5h3',
 grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
 curve:'M3 3v18h18M5 16c6 0 7-12 15-12',
 bowl:'M2 5c3 0 4 14 10 14s7-14 10-14 M2 5c4 7 16 7 20 0 M2 5c2-3 18-3 20 0 M8 9l4 10 4-10',
@@ -446,15 +497,19 @@ const lessonTabs=['交互实验','原理推导','C++ 代码','章节自测'];
 const tabIDs=['lab','notes','code','test'];
 const choices=['lab','book','code','quiz'];
 let chapter=2, mode=0;
-const titles=['线性分类器','非线性与 ReLU','梯度下降','反向传播','矩阵运算'];
-const navIcons=['grid','curve','bowl','network','matrix'];
+const titles=['线性分类器','非线性与 ReLU','梯度下降','反向传播','矩阵运算','批量梯度','矩阵求导'];
+const navIcons=['grid','curve','bowl','network','matrix','balance','cells'];
 const leads=[
 '把同一条竖线从中间移到左边，模型还能认出它吗？切换输入图像，核对每个亮点的得分。',
 '用 ReLU 拼出一条折线。逐步增加转折点，看看它与抛物线 x² 之间的距离怎样变化。',
 '用直线 ŷ = wx + b 拟合 (1, 3) 和 (3, 7)，观察权重和偏置如何沿损失曲面逐步更新。',
 '把预测误差逐层传回权重。切换激活函数，看看哪一步让梯度变成了零。',
-'把一张图片换成一批图片，检查矩阵的形状、偏置的广播和需要学习的参数量。'];
-const data=[{"notes":[["1.1　九个像素，怎样变成一个分数？","把亮点记为 1，暗点记为 0。用同样大小的权重矩阵 W，逐格计算输入与权重的乘积，然后求和。暗点贡献为零，只需看三个亮点。正分判竖线，负分判横线，零分暂不判断。","=s = ∑ᵢ ∑ⱼ Xᵢⱼ Wᵢⱼ"],["1.2　训练两次，为什么中间的权重又变成了零？","先把权重清零。看到中列的竖线，就给中列各加 1。看到中行的横线，就给中行各减 1。中心格两次都亮，恰好抵消。现在中列得 2 分，中行得 −2 分。这里用简化的更新规则，便于手算。"],["1.3　用 C++ 验证预测","固定 W，遍历一遍 3 × 3 的数组。打开「C++ 代码」可以看到逐格累加的实现。"],["1.4　把竖线向左平移","左列权重为 0、−1、0，相加得到 −1。方向没变，模型却判成横线。只看这次误判，还无法确定问题来自样本不足还是模型能力有限。"],["1.5　为什么再多数据也无法全判对？","假设三列得分都大于零，它们的总和 S 就大于零。若三行得分都小于零，三行的总和又小于零。两次求和都恰好遍历了全部九个权重，矛盾。即使加上偏置 b，两边也同样是 S + 3b。"],["1.6　换成取模判断","第一行权重全为 1，第二行全为 0，第三行全为整数 k。若得分能被 3 整除就判横线。三条横线分别得 3、0、3k 分，每条竖线得 1 + k 分，因此只需让 1 + k 不能被 3 整除。","=C++ 判断条件　(k % 3 + 3) % 3 != 2","例如 k = −1 时，所有竖线都得 0 分，和中行横线重合。取 k = 0 就能分开六张图。"]],"code":"#include <iostream>\nusing namespace std;\n\nint score(const int x[3][3], const int w[3][3]) {\n    int s = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 3; ++j)\n            s += x[i][j] * w[i][j];\n    return s;\n}\n\nint main() {\n    int w[3][3] = {{0,1,0},{-1,0,-1},{0,1,0}};\n    int x[3][3] = {{1,0,0},{1,0,0},{1,0,0}};\n    cout << score(x, w) << '\\n';\n}","out":"输出 −1。把输入改为中列竖线再运行，输出变成 2。","quiz":[["训练两次后，左列竖线的得分是多少？",["−1","0","2"],0,"三个亮点的权重相加得到 0 − 1 + 0 = −1。"],["三行权重依次为 1、0、k。哪一个 k 会让取模法失败？",["0","1","−1"],2,"k = −1 时竖线得 0 分，也能被 3 整除。"]]},{"notes":[["2.1　为什么线性层叠再多也不够？","将 y = 2x + 3、z = 4y + 5、f = 3z + 1 逐层代入，最终仍是一条直线。矩阵形式的仿射变换也能合并。","=f = 24x + 52<br>W₂(W₁x + b₁) + b₂ = (W₂W₁)x + W₂b₁ + b₂"],["2.2　用斜率差拼出抛物线","记 R(x) = max(0, x)。取 u = R(x) + R(−x) = |x|，只需考虑右半边。连接 (0, 0)、(1, 1)、(2, 4)，两段斜率分别是 1 和 3。","=f₄(x) = u + (3 − 1) R(u − 1)","当 u ≤ 1 时，第二项为 0。当 u > 1 时，它在原有斜率上加 2。你可以把这当作斜率的差分。把区间 [−2, 2] 均分为 n 段，步长 h = 4/n，每过一个内部分点，斜率就增加 2h。","=线段与 x² 之间的差为 (x − a)(a + h − x)<br>每段的最大绝对误差 = h²/4 = 4/n²","这里 a 是该段的左端点。误差在中点最大。把每段长度减半，最大误差就缩到原来的四分之一。"],["2.3　深度怎样复用一次计算？","在 [0, 1] 上定义下面的倒 V 形函数。每一半都走遍了 [0, 1]，再套一次 f 就把每段分成两段。","=f(x) = 2R(x) − 4R(x − 0.5)","嵌套 20 层得到 2²⁰ = 1,048,576 段，只用 40 个隐藏神经元。单隐藏层每个 ReLU 最多提供一个折点，因此精确表示同一条折线至少需要 1,048,575 个。"],["2.4　能直接用平方激活吗？","可以。一层平方激活的加权和最高只有二次项。再加一层，可以用相减抵消偶次项。","=[(x² + x)² − (x² − x)²] / 4 = x³","若连续 n 层只做平方，导数为 2ⁿ · x<sup>2ⁿ − 1</sup>。层数增加时，在 0.9 附近梯度会减小到接近零，在 1.1 附近会急剧增大。"]],"code":"#include <algorithm>\n#include <iostream>\nusing namespace std;\n\ndouble R(double x) { return max(0.0, x); }\n\n// n 是偶数，x 在 [−2, 2] 内\ndouble predict(double x, int n) {\n    double u = R(x) + R(-x), h = 4.0 / n;\n    double y = h * u;\n    for (int j = 1; j < n / 2; ++j)\n        y += 2 * h * R(u - j * h);\n    return y;\n}\n\nint main() {\n    for (int n : {2, 4, 8, 16, 32})\n        cout << n << \" \" << predict(1.5, n) << '\\n';\n}","out":"x = 1.5 时，2 段得到 3，4 段得到 2.5，从 8 段起都得到 2.25。这个点恰好是后几条折线的分点。","quiz":[["把斜率从 1 调到 3，在 u = 1 处该加哪项？",["3R(u − 1)","2R(u − 1)","2R(u + 1)"],1,"系数取斜率之差，括号中的零点决定转折位置。"],["在同一区间上，等距分段数翻倍，最大绝对误差会怎样？",["减半","保持不变","变成四分之一"],2,"最大误差是 h²/4，h 减半时它会变成原来的四分之一。"]]},{"notes":[["3.1　把四次预测合成一个误差","先看一个只有 w 的模型 ŷ = wx。取 x = 1、2、3、4，真实值为 y = 3x。w = 1 时，四个绝对误差为 2、4、6、8，平均为 5。","=MAE = (1 + 2 + 3 + 4) |w − 3| / 4 = 2.5 |w − 3|","w 在 3 左边时斜率是 −2.5，在右边是 2.5。在尖点 3 处不可导。这个一维凸问题也可以按斜率的符号二分。"],["3.2　为什么更新公式里有一个减号？","导数为正，局部往左走会减小损失。导数为负，就向右走。学习率 η 控制走多远。","=w′ = w − η L′(w)","对上面的 MAE，从 5 出发，η = 0.1 时新权重为 4.75。若 η = 1，权重会在 5 和 2.5 之间振荡。"],["3.3　均方误差是怎样算出来的？","每个样本的误差是 (w − 3)x。平方后求平均，抽出共同的因子。w = 1 时均方误差为 30。","=MSE = (1² + 2² + 3² + 4²)(w − 3)² / 4<br>　　 = 7.5(w − 3)²","若为了练习改用 L = (w − 3)²，导数便是 2(w − 3)。从 w = 5 出发以 0.1 更新两次，得到 4.6、4.28。每一步都会比前一步短。"],["3.4　异常值会怎样影响训练？","100 个大小为 1 的误差和一个大小为 10 的误差，按绝对值求和贡献分别是 100 和 10。换成平方，两边都贡献 100。换成四次方，后者会贡献 10,000。Huber 损失在小误差时使用二次函数，大误差时切换到线性增长。"],["三维实验　增加一个偏置 b","这次改用两个点 (1, 3)、(3, 7) 和直线 ŷ = wx + b。把两个预测误差记作 a、c，写出均方误差，再分别对 w 和 b 求偏导。","=a = w + b − 3，　c = 3w + b − 7<br>L = (a² + c²) / 2<br>∂L/∂w = a + 3c，　∂L/∂b = a + c","从 (3, −1) 出发，误差分别为 −1、1，梯度为 (2, 0)。η = 0.1 时，第一步来到 (2.8, −1)，损失从 1 降至 0.8。模型每次只依据当前梯度更新。图上标出的最低点供核对。","两个参数组成二维参数空间，加入损失高度后画成三维图。同理，500,500 个参数对应 500,500 维梯度，损失只是一个标量。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double w = 3, b = -1, eta = 0.1;\n    for (int step = 0; step <= 200; ++step) {\n        double a = w + b - 3;\n        double c = 3 * w + b - 7;\n        double loss = (a * a + c * c) / 2;\n        cout << step << \" \" << w << \" \"\n             << b << \" \" << loss << '\\n';\n        if (step == 200) break;\n        // 两个梯度来自相同的参数\n        double dw = a + 3 * c, db = a + c;\n        w -= eta * dw;\n        b -= eta * db;\n    }\n}","out":"第 0 步输出 0 3 −1 1，第 1 步输出 1 2.8 −1 0.8。把学习率改成 0.17，观察轨迹怎样变化。","quiz":[["L = (w − 3)²，起点为 5，学习率 0.1。更新两次后 w 是多少？",["4.28","4.6","4.2"],0,"先减去 0.4 得 4.6，再减去 0.32 得 4.28。"],["三维实验中，初始误差为 −1 和 1。为什么第一步 b 没变？",["偏置不能学习","两个误差相加恰好为 0","损失已经为 0"],1,"∂L/∂b = a + c = 0，但 ∂L/∂w = 2，权重仍会改变。"]]},{"notes":[["4.1　怎样把损失传回权重？","令输入 x = 2、目标 y = 3、权重 w = 1、偏置 b = 0。先算加权和 z，再经过激活函数得到预测。","=z = wx + b = 2，ŷ = ReLU(z) = 2<br>L = (ŷ − y)² = 1","沿计算顺序反过来走，依次乘上局部导数。z = 2 在正半轴，ReLU 的斜率为 1。","=∂L/∂w = (∂L/∂ŷ) (∂ŷ/∂z) (∂z/∂w)<br>　　　 = (−2) × 1 × 2 = −4"],["4.2　同时更新权重与偏置","只更新 w 时，η = 0.1 得到 w′ = 1.4，预测值变为 2.8，损失仍有 0.04。若也更新偏置，先用同一组旧参数计算 ∂L/∂b = −2。","=w′ = 1.4，b′ = 0.2，ŷ′ = 1.4 × 2 + 0.2 = 3","这个样本恰好一步到达零损失。换一组样本或学习率，通常需要更多步。"],["4.3　有误差时梯度也会为零吗？","把 w 改为 −1，得到 z = −2。ReLU 输出 0，损失为 9，局部斜率却为零。若某个神经元在所有训练样本上持续落在负区间，就可能出现死亡 ReLU。","=ReLU　(−6) × 0 × 2 = 0<br>Leaky ReLU　(−6.04) × 0.01 × 2 = −0.1208","后者在负区间保留 0.01 的斜率。只更新 w 一步得到 −0.98792，它向零靠近了一点。"],["4.4　负半轴的斜率也可以学吗？","PReLU 把负半轴的斜率 a 作为参数。令 z = −2 保持不变，初始 a = 0.01。对 a 求导时，ŷ = az 的导数是 z。","=∂L/∂a = 2(−0.02 − 3) × (−2) = 12.08","取 η = 0.1，只更新 a 得 −1.198。新预测为 2.396，损失从 9.1204 降至 0.364816。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double x = 2, y = 3, w = 1, b = 0;\n    double eta = 0.1;\n    double z = w * x + b;\n    double pred = z > 0 ? z : 0;\n    double dz = 2 * (pred - y) * (z > 0 ? 1 : 0);\n    double dw = dz * x, db = dz;\n    w -= eta * dw;\n    b -= eta * db;\n    cout << w << \" \" << b << '\\n';\n}","out":"输出 1.4 和 0.2。在 ReLU 的折点处，这段代码约定局部导数取 0。","quiz":[["令 z = 2，ReLU 在这里的导数是多少？",["0","1","2"],1,"正半轴上 ŷ = z，所以斜率为 1。"],["如果 ∂L/∂ŷ = −2、∂ŷ/∂z = 1、x = 2，权重梯度是多少？",["−4","−2","4"],0,"沿路径相乘得到 (−2) × 1 × 2 = −4。"]]},{"notes":[["5.1　500 个神经元有多少个参数？","每个神经元看 1,000 个特征，需要 1,000 个权重和 1 个偏置。普通 ReLU 没有额外参数。若每个神经元有独立的 PReLU 斜率，就再加 500。","=全连接层　500 × (1,000 + 1) = 500,500<br>另加独立 PReLU　500,500 + 500 = 501,000"],["5.2　为什么一个神经元对应一行？","把一张图片的特征写成列向量 X。第 i 个神经元取矩阵 W 中的第 i 行，与 X 点积后加上自己的 bᵢ。把 500 个结果排成一列，得到激活前的 Z。","=W 的形状为 500 × 1,000，X 为 1,000 × 1<br>Z = WX + b，形状为 500 × 1"],["5.3　一次输入 32 张图片","同一层对每张图使用同一组参数。把 32 张图片按列排成矩阵，列数变为 32。偏置向量的每个数都加在输出矩阵对应行的 32 个位置上，这就是广播。","=Zᵢⱼ = ∑ₖ Wᵢₖ Xₖⱼ + bᵢ<br>(500 × 1,000) · (1,000 × 32) 得到 500 × 32","实现时可以直接复用偏置，无须真的复制出 32 个向量。若把样本放在行上，矩阵的书写顺序也要相应调整。"]],"code":"#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int in = 1000, out = 500, batch = 32;\n    vector<double> W(out * in, 1), X(in * batch, 1);\n    vector<double> b(out, 0.5), Z(out * batch);\n    for (int i = 0; i < out; ++i) {\n        for (int j = 0; j < batch; ++j) {\n            double s = b[i]; // 所有样本复用一个偏置\n            for (int k = 0; k < in; ++k)\n                s += W[i * in + k] * X[k * batch + j];\n            Z[i * batch + j] = s;\n        }\n    }\n    cout << Z.size() << \" \" << Z[0] << '\\n';\n}","out":"输出 16000 和 1000.5。每个神经元把 1,000 个 1 相加，再加 0.5。","quiz":[["输入按列排列，一次 32 张图片，500 个神经元。Z 的形状是多少？",["1,000 × 32","32 × 500","500 × 32"],2,"输出的行数由神经元数决定，列数由样本数决定。"],["批量从 1 增到 32，每个神经元有独立 PReLU 斜率，参数量变成多少？",["501,000","500,500","16,032,000"],0,"500 × (1,000 + 1 + 1) = 501,000，批量变化不影响参数量。"]]}];
+'把一张图片换成一批图片，检查矩阵的形状、偏置的广播和需要学习的参数量。',
+'拖动权重，观察两个样本各自希望它往哪边走。再看平均梯度怎样决定更新方向。',
+'选中一个梯度元素，追踪它来自哪两项。对比共享参数和每张图片的输入梯度。'];
+const data=[{"notes":[["1.1　九个像素，怎样变成一个分数？","把亮点记为 1，暗点记为 0。用同样大小的权重矩阵 W，逐格计算输入与权重的乘积，然后求和。暗点贡献为零，只需看三个亮点。正分判竖线，负分判横线，零分暂不判断。","=s = ∑ᵢ ∑ⱼ Xᵢⱼ Wᵢⱼ"],["1.2　训练两次，为什么中间的权重又变成了零？","先把权重清零。看到中列的竖线，就给中列各加 1。看到中行的横线，就给中行各减 1。中心格两次都亮，恰好抵消。现在中列得 2 分，中行得 −2 分。这里用简化的更新规则，便于手算。","在中列加 1 后先停一下。竖线得 3 分，横线因为中心也亮而得 1 分，仍被判作竖线。第二次更新才把它分开。"],["1.3　用 C++ 验证预测","固定 W，遍历一遍 3 × 3 的数组。打开「C++ 代码」可以看到逐格累加的实现。"],["1.4　把竖线向左平移","左列权重为 0、−1、0，相加得到 −1。方向没变，模型却判成横线。只看这次误判，还无法确定问题来自样本不足还是模型能力有限。","人看到三个亮点仍在同一列。模型只把这三个位置的权重相加。要检验它能否学会所有平移，得检查六张图的得分条件能否同时成立。"],["1.5　为什么再多数据也无法全判对？","假设三列得分都大于零，它们的总和 S 就大于零。若三行得分都小于零，三行的总和又小于零。两次求和都恰好遍历了全部九个权重，矛盾。即使加上偏置 b，两边也同样是 S + 3b。"],["1.6　换成取模判断","第一行权重全为 1，第二行全为 0，第三行全为整数 k。若得分能被 3 整除就判横线。三条横线分别得 3、0、3k 分，每条竖线得 1 + k 分，因此只需让 1 + k 不能被 3 整除。","=C++ 判断条件　(k % 3 + 3) % 3 != 2","例如 k = −1 时，所有竖线都得 0 分，和中行横线重合。取 k = 0 就能分开六张图。","因此 k 除以 3 的非负余数可以是 0 或 1。C++ 中 −1 % 3 得 −1，直接写 k % 3 != 2 会误收 −1。先把余数调整到 0、1、2 再比较。"]],"code":"#include <iostream>\nusing namespace std;\n\nint score(const int x[3][3], const int w[3][3]) {\n    int s = 0;\n    for (int i = 0; i < 3; ++i)\n        for (int j = 0; j < 3; ++j)\n            s += x[i][j] * w[i][j];\n    return s;\n}\n\nint main() {\n    int w[3][3] = {{0,1,0},{-1,0,-1},{0,1,0}};\n    int x[3][3] = {{1,0,0},{1,0,0},{1,0,0}};\n    cout << score(x, w) << '\\n';\n}","out":"输出 −1。把输入改为中列竖线再运行，输出变成 2。","quiz":[["训练两次后，左列竖线的得分是多少？",["−1","0","2"],0,"三个亮点的权重相加得到 0 − 1 + 0 = −1。"],["三行权重依次为 1、0、k。哪一个 k 会让取模法失败？",["0","1","−1"],2,"k = −1 时竖线得 0 分，也能被 3 整除。"]]},{"notes":[["2.1　为什么线性层叠再多也不够？","将 y = 2x + 3、z = 4y + 5、f = 3z + 1 逐层代入，最终仍是一条直线。矩阵形式的仿射变换也能合并。","=f = 24x + 52<br>W₂(W₁x + b₁) + b₂ = (W₂W₁)x + W₂b₁ + b₂"],["2.2　用斜率差拼出抛物线","记 R(x) = max(0, x)。取 u = R(x) + R(−x) = |x|，只需考虑右半边。连接 (0, 0)、(1, 1)、(2, 4)，两段斜率分别是 1 和 3。","在 aR(x − b) 里，b 决定折点位置，a 决定斜率的变化量。在 [−10, 10] 上也能用许多这样的项逼近 x²。实验把区间缩到 [−2, 2] 方便观察。","=f₄(x) = u + (3 − 1) R(u − 1)","当 u ≤ 1 时，第二项为 0。当 u > 1 时，它在原有斜率上加 2。你可以把这当作斜率的差分。把区间 [−2, 2] 均分为 n 段，步长 h = 4/n，每过一个内部分点，斜率就增加 2h。","=线段与 x² 之间的差为 (x − a)(a + h − x)<br>每段的最大绝对误差 = h²/4 = 4/n²","这里 a 是该段的左端点。误差在中点最大。把每段长度减半，最大误差就缩到原来的四分之一。"],["2.3　深度怎样复用一次计算？","在 [0, 1] 上定义下面的倒 V 形函数。每一半都走遍了 [0, 1]，再套一次 f 就把每段分成两段。","=f(x) = 2R(x) − 4R(x − 0.5)","当 0 ≤ x ≤ 0.5 时，f(x) = 2x。后半段 f(x) = 2 − 2x。两段都会经过函数值 0.5，因此第二次嵌套产生四段。每层用两个神经元，层数和每层的宽度要分开算。","嵌套 20 层得到 2²⁰ = 1,048,576 段，只用 40 个隐藏神经元。单隐藏层每个 ReLU 最多提供一个折点，因此精确表示同一条折线至少需要 1,048,575 个。"],["2.4　能直接用平方激活吗？","ReLU 本身就是非线性函数。也可以选平滑的 Sigmoid。比较激活函数时，要看组合后能表示什么、求导时梯度怎样变化。","可以。一层平方激活的加权和最高只有二次项。再加一层，可以用相减抵消偶次项。","=[(x² + x)² − (x² − x)²] / 4 = x³","若连续 n 层只做平方，导数为 2ⁿ · x<sup>2ⁿ − 1</sup>。层数增加时，在 0.9 附近梯度会减小到接近零，在 1.1 附近会急剧增大。"]],"code":"#include <algorithm>\n#include <iostream>\nusing namespace std;\n\ndouble R(double x) { return max(0.0, x); }\n\n// n 是偶数，x 在 [−2, 2] 内\ndouble predict(double x, int n) {\n    double u = R(x) + R(-x), h = 4.0 / n;\n    double y = h * u;\n    for (int j = 1; j < n / 2; ++j)\n        y += 2 * h * R(u - j * h);\n    return y;\n}\n\nint main() {\n    for (int n : {2, 4, 8, 16, 32})\n        cout << n << \" \" << predict(1.5, n) << '\\n';\n}","out":"x = 1.5 时，2 段得到 3，4 段得到 2.5，从 8 段起都得到 2.25。这个点恰好是后几条折线的分点。","quiz":[["把斜率从 1 调到 3，在 u = 1 处该加哪项？",["3R(u − 1)","2R(u − 1)","2R(u + 1)"],1,"系数取斜率之差，括号中的零点决定转折位置。"],["在同一区间上，等距分段数翻倍，最大绝对误差会怎样？",["减半","保持不变","变成四分之一"],2,"最大误差是 h²/4，h 减半时它会变成原来的四分之一。"]]},{"notes":[["3.1　把四次预测合成一个误差","先看一个只有 w 的模型 ŷ = wx。取 x = 1、2、3、4，真实值为 y = 3x。w = 1 时，四个绝对误差为 2、4、6、8，平均为 5。","=MAE = (1 + 2 + 3 + 4) |w − 3| / 4 = 2.5 |w − 3|","w 在 3 左边时斜率是 −2.5，在右边是 2.5。在尖点 3 处不可导。这个一维凸问题也可以按斜率的符号二分。","L(1) 和 L(5) 都是 5，光看损失值分不清方向。用斜率写 check(mid) 时，在可导处，斜率小于零就把左端点移到 mid，大于零就把右端点移到 mid，等于零则已到极小值。"],["3.2　为什么更新公式里有一个减号？","导数为正，局部往左走会减小损失。导数为负，就向右走。学习率 η 控制走多远。","=w′ = w − η L′(w)","对上面的 MAE，从 5 出发，η = 0.1 时新权重为 4.75。若 η = 1，权重会在 5 和 2.5 之间振荡。","从 w = 1 出发，变化量是 −0.1 × (−2.5) = 0.25，新权重是 1.25。代回四个绝对误差得到 1.75、3.5、5.25、7，平均为 4.375。"],["3.3　均方误差是怎样算出来的？","每个样本的误差是 (w − 3)x。平方后求平均，抽出共同的因子。w = 1 时均方误差为 30。","=MSE = (1² + 2² + 3² + 4²)(w − 3)² / 4<br>　　 = 7.5(w − 3)²","五个点无法唯一确定任意函数。另一个简化例子给定 L′(w) = 2(w − 3)。积分得 w² − 6w + C，由 L(3) = 0 确定 C = 9。写成 w² − 3w 会得到导数 2w − 3，与题设不符。","待答 · 两次更新　取 L(w) = (w − 3)²，初始 w = 5，η = 0.1。连续两次梯度下降后，权重分别是多少？两次走的距离相同吗？"],["3.4　异常值会怎样影响训练？","100 个大小为 1 的误差和一个大小为 10 的误差，按绝对值求和贡献分别是 100 和 10。换成平方，两边都贡献 100。换成四次方，后者会贡献 10,000。四次方的导数为 4e³，大误差会显著放大梯度。","待答 · Huber 损失　要兼顾小误差时的平滑性和对异常值的鲁棒性，小误差和大误差各适合用平方还是绝对值？"],["三维实验　增加一个偏置 b","这次改用两个点 (1, 3)、(3, 7) 和直线 ŷ = wx + b。把两个预测误差记作 a、c，写出均方误差，再分别对 w 和 b 求偏导。","=a = w + b − 3，　c = 3w + b − 7<br>L = (a² + c²) / 2<br>∂L/∂w = a + 3c，　∂L/∂b = a + c","从 (3, −1) 出发，误差分别为 −1、1，梯度为 (2, 0)。η = 0.1 时，第一步来到 (2.8, −1)，损失从 1 降至 0.8。模型每次只依据当前梯度更新。图上标出的最低点供核对。","两个参数组成二维参数空间，加入损失高度后画成三维图。同理，500,500 个参数对应 500,500 维梯度，损失只是一个标量。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double w = 3, b = -1, eta = 0.1;\n    for (int step = 0; step <= 200; ++step) {\n        double a = w + b - 3;\n        double c = 3 * w + b - 7;\n        double loss = (a * a + c * c) / 2;\n        cout << step << \" \" << w << \" \"\n             << b << \" \" << loss << '\\n';\n        if (step == 200) break;\n        // 两个梯度来自相同的参数\n        double dw = a + 3 * c, db = a + c;\n        w -= eta * dw;\n        b -= eta * db;\n    }\n}","out":"第 0 步输出 0 3 −1 1，第 1 步输出 1 2.8 −1 0.8。把学习率改成 0.17，观察轨迹怎样变化。","quiz":[["对四个样本的 MAE，从 w = 1 出发，斜率为 −2.5，η = 0.1。更新一次后 w 是多少？",["1.25","0.25","0.75"],0,"0.25 是权重的增加量，要加到起点 1 上。"],["三维实验中，初始误差为 −1 和 1。为什么第一步 b 没变？",["偏置不能学习","两个误差相加恰好为 0","损失已经为 0"],1,"∂L/∂b = a + c = 0，但 ∂L/∂w = 2，权重仍会改变。"]]},{"notes":[["4.1　怎样把损失传回权重？","令输入 x = 2、目标 y = 3、权重 w = 1、偏置 b = 0。先算加权和 z，再经过激活函数得到预测。","=z = wx + b = 2，ŷ = ReLU(z) = 2<br>L = (ŷ − y)² = 1","沿计算顺序反过来走，依次乘上局部导数。z = 2 在正半轴，ReLU 的斜率为 1。","=∂L/∂w = (∂L/∂ŷ) (∂ŷ/∂z) (∂z/∂w)<br>　　　 = (−2) × 1 × 2 = −4"],["4.2　同时更新权重与偏置","只更新 w 时，η = 0.1 得到 w′ = 1.4，预测值变为 2.8，损失仍有 0.04。若也更新偏置，先用同一组旧参数计算 ∂L/∂b = −2。","=w′ = 1.4，b′ = 0.2，ŷ′ = 1.4 × 2 + 0.2 = 3","这个样本恰好一步到达零损失。换一组样本或学习率，通常需要更多步。"],["4.3　有误差时梯度也会为零吗？","把 w 改为 −1，得到 z = −2。ReLU 输出 0，损失为 9，局部斜率却为零。若某个神经元在所有训练样本上持续落在负区间，就可能出现死亡 ReLU。","=ReLU　(−6) × 0 × 2 = 0<br>Leaky ReLU　(−6.04) × 0.01 × 2 = −0.1208","后者在负区间保留 0.01 的斜率。只更新 w 一步得到 −0.98792，它向零靠近了一点。"],["4.4　负半轴的斜率也可以学吗？","PReLU 把负半轴的斜率 a 作为参数。令 z = −2 保持不变，初始 a = 0.01。对 a 求导时，ŷ = az 的导数是 z。","=∂L/∂a = 2(−0.02 − 3) × (−2) = 12.08","取 η = 0.1，只更新 a 得 −1.198。新预测为 2.396，损失从 9.1204 降至 0.364816。","区分两个偏导。对 w 求导时，要经过 z，负半段的局部斜率是 a。对 a 求导时，固定 z，留下的因子是 z。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    double x = 2, y = 3, w = 1, b = 0;\n    double eta = 0.1;\n    double z = w * x + b;\n    double pred = z > 0 ? z : 0;\n    double dz = 2 * (pred - y) * (z > 0 ? 1 : 0);\n    double dw = dz * x, db = dz;\n    w -= eta * dw;\n    b -= eta * db;\n    cout << w << \" \" << b << '\\n';\n}","out":"输出 1.4 和 0.2。在 ReLU 的折点处，这段代码约定局部导数取 0。","quiz":[["令 z = 2，ReLU 在这里的导数是多少？",["0","1","2"],1,"正半轴上 ŷ = z，所以斜率为 1。"],["如果 ∂L/∂ŷ = −2、∂ŷ/∂z = 1、x = 2，权重梯度是多少？",["−4","−2","4"],0,"沿路径相乘得到 (−2) × 1 × 2 = −4。"]]},{"notes":[["5.1　500 个神经元有多少个参数？","每个神经元看 1,000 个特征，需要 1,000 个权重和 1 个偏置。普通 ReLU 没有额外参数。若每个神经元有独立的 PReLU 斜率，就再加 500。","=全连接层　500 × (1,000 + 1) = 500,500<br>另加独立 PReLU　500,500 + 500 = 501,000"],["5.2　为什么一个神经元对应一行？","把一张图片的特征写成列向量 X。第 i 个神经元取矩阵 W 中的第 i 行，与 X 点积后加上自己的 bᵢ。把 500 个结果排成一列，得到激活前的 Z。","=W 的形状为 500 × 1,000，X 为 1,000 × 1<br>Z = WX + b，形状为 500 × 1"],["5.3　一次输入 32 张图片","同一层对每张图使用同一组参数。把 32 张图片按列排成矩阵，列数变为 32。偏置向量的每个数都加在输出矩阵对应行的 32 个位置上，这就是广播。","=Zᵢⱼ = ∑ₖ Wᵢₖ Xₖⱼ + bᵢ<br>(500 × 1,000) · (1,000 × 32) 得到 500 × 32","实现时可以直接复用偏置，无须真的复制出 32 个向量。若把样本放在行上，矩阵的书写顺序也要相应调整。","从 100 万张图片中抽 32 张，展平后每张图占一列。X 仍然只有特征和样本两个轴，W 仍为 500 × 1,000，b 为 500 × 1。若保留灰度图的高度和宽度再堆叠，才会得到 32 × H × W。"],["5.4　批量扩大到 1,024 张，参数也会增加吗？","1,001 是一个神经元的权重和偏置数。整层有 500,500 个参数，另算独立 PReLU 斜率时有 501,000 个。无论输入多少张，W 和 b 都只存一份。","=只计 WX 的乘法次数<br>32 张　500 × 1,000 × 32 = 16,000,000<br>1,024 张　500 × 1,000 × 1,024 = 512,000,000","每张图要做 500 次长度为 1,000 的点积。批量扩大 32 倍，乘法次数也扩大 32 倍。","待答 · 两层权重　设 h = w₁x，ŷ = w₂h，L = (ŷ − y)²。已知 x = 2，y = 10，w₁ = 3，w₂ = 2，前向得到 h = 6，ŷ = 12，L = 4。∂L/∂w₁ 和 ∂L/∂w₂ 各是多少？"]],"code":"#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    int in = 1000, out = 500, batch = 32;\n    vector<double> W(out * in, 1), X(in * batch, 1);\n    vector<double> b(out, 0.5), Z(out * batch);\n    for (int i = 0; i < out; ++i) {\n        for (int j = 0; j < batch; ++j) {\n            double s = b[i]; // 所有样本复用一个偏置\n            for (int k = 0; k < in; ++k)\n                s += W[i * in + k] * X[k * batch + j];\n            Z[i * batch + j] = s;\n        }\n    }\n    cout << Z.size() << \" \" << Z[0] << '\\n';\n}","out":"输出 16000 和 1000.5。每个神经元把 1,000 个 1 相加，再加 0.5。","quiz":[["输入按列排列，一次 32 张图片，500 个神经元。Z 的形状是多少？",["1,000 × 32","32 × 500","500 × 32"],2,"输出的行数由神经元数决定，列数由样本数决定。"],["批量从 1 增到 32，每个神经元有独立 PReLU 斜率，参数量变成多少？",["501,000","500,500","16,032,000"],0,"500 × (1,000 + 1 + 1) = 501,000，批量变化不影响参数量。"]]},
+{"notes":[["6.1　一个样本要增大 w，另一个要减小 w，听谁的？","用 ŷ = wx 拟合 A (1, 3) 和 B (2, 3)。把 w 固定在 2，两个预测分别是 2 和 4。对单个样本的平方损失 (wx − y)² 求导，得到 2(wx − y)x。","=A　2 × (2 − 3) × 1 = −2，推动 w 增大<br>B　2 × (4 − 3) × 2 = 4，推动 w 减小<br>平均梯度 = (−2 + 4) / 2 = 1","目标是降低平均损失。两个梯度在同一个 w 处算出，取平均后更新一次，这一步 w 减小。","梯度方向相反，不能据此断定参数不够。这里过原点的直线要穿过 A 需要 w = 3，穿过 B 需要 w = 1.5。加上偏置后，w = 0、b = 3 可以同时拟合。"],["6.2　只调权重或只调偏置，能拟合两个点吗？","换成 (1, 3) 和 (3, 7)。直线 ŷ = 3x − 1 给出 2 和 8。固定 w = 3，两个点分别需要 b = 0 和 −2。固定 b = −1，两个点分别需要 w = 4 和 8/3。只动其中一个参数都不够。","=w + b = 3，3w + b = 7<br>两式相减得 2w = 4，代回得 w = 2，b = 1","这次调整已有参数就能拟合。若改成 (1, 1)、(2, 4)、(3, 9)，相邻两段的斜率是 3 和 5，任何一条直线都无法同时穿过三点，需要引入非线性。"],["6.3　第一步偏置没动，第二步为什么能动？","沿用上节的两个点，学习率取 0.1。平方求导带来的 2 与平均的 1/2 抵消。两个误差对 w 的导数分别是 1、3，对 b 的导数都是 1。","=e₁ = w + b − 3，e₂ = 3w + b − 7<br>L = (e₁² + e₂²) / 2<br>∂L/∂w = e₁ + 3e₂，∂L/∂b = e₁ + e₂","从 (3, −1) 出发，误差为 (−1, 1)，梯度为 (2, 0)。两个误差刚好抵消，第一步只把 w 减小 0.2。","两个预测分别降低 0.2 和 0.6。误差变为 (−1.2, 0.4)，梯度变为 (0, −0.8)。第二步把 b 增大 0.08。","=按 (w, b, L) 记录轨迹<br>(3, −1, 1) → (2.8, −1, 0.8) → (2.8, −0.92, 0.7424)","在<a class=\"course-link\" href=\"#ch3/lab\">第 3 章的损失曲面</a>上重置后向前走两步，再观察轨迹怎样接近 (2, 1, 0)。"],["6.4　损失的高度也算一个参数吗？","能调整的是 w 和 b。选定这两个数，损失的高度就随之确定。把第 5.4 节的权重和偏置排成向量 θ，更新规则不变。","=θ ← θ − η ∇L(θ)","θ 和梯度各有 500,500 个分量。画出损失函数的图像才多一条表示 L 的轴。训练时，一次前向和一次反向传播就能得到这一批的全部偏导。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    // 同一个 w 分别代入两个样本\n    double w = 2;\n    double gA = 2 * (w - 3);\n    double gB = 2 * (2 * w - 3) * 2;\n    cout << gA << \" \" << gB << \" \" << (gA + gB) / 2 << '\\n';\n\n    // 换成 (1,3) 和 (3,7)，同时更新 w、b\n    w = 3;\n    double b = -1;\n    for (int i = 0; i < 2; ++i) {\n        double e1 = w + b - 3, e2 = 3 * w + b - 7;\n        double dw = e1 + 3 * e2, db = e1 + e2;\n        w -= 0.1 * dw;\n        b -= 0.1 * db;\n        cout << w << \" \" << b << '\\n';\n    }\n}","out":"第一行的两个梯度和平均值为 −2、4、1。换一组样本后，两步得到 (2.8, −1) 和 (2.8, −0.92)。","quiz":[["两个样本对同一个 w 的梯度为 −2 和 4。平均损失对 w 的梯度是多少？",["−2","1","2"],1,"在同一组参数处相加，再除以样本数 2。"],["两项误差从 (−1, 1) 变成 (−1.2, 0.4)，此时偏置梯度是多少？",["0","0.8","−0.8"],2,"两个误差对偏置的导数都是 1，梯度为两项误差之和。"]]},
+{"notes":[["7.1　标量损失对矩阵求导，为什么得到矩阵？","对 y = x² 求导得到 2x。换成多个变量时，依次选中一个权重，固定其余权重。把每个偏导放回对应位置，梯度 dW 就和 W 同形。","=L = w₁₁² + 2w₁₂² + 3w₂₁² + 4w₂₂²<br>W = [[1, 2], [3, 4]]<br>dW = [[2w₁₁, 4w₁₂], [6w₂₁, 8w₂₂]] = [[2, 8], [18, 32]]","例如右上角 w₁₂ 只影响第二项。求导得 4w₁₂，代入 2 得 8，写回右上角。下文 dZ、dX 和 db 分别表示损失对 Z、X 和 b 的梯度。"],["7.2　为什么 dW 要用 X 的转置？","先算一个样本。设 Z = WX，dZ = (1, 3)ᵀ。","=z₁ = w₁₁x₁ + w₁₂x₂<br>z₂ = w₂₁x₁ + w₂₂x₂","沿 w₁₂ → z₁ → L 求导，得到 1 × x₂。第二行的权重经过 z₂，要乘 3。把 X 转成一行，分别乘以 dZ 的两个分量。","=dW = [[x₁, x₂], [3x₁, 3x₂]]<br>　　 = (1, 3)ᵀ [x₁, x₂] = dZ Xᵀ"],["7.3　一个输入影响多个输出，梯度怎样合并？","x₁ 同时影响 z₁ 和 z₂。沿每条路径把导数相乘，再把通向同一损失的两份贡献相加。对 x₂ 同样处理。","=dX₁ = 1 × w₁₁ + 3 × w₂₁<br>dX₂ = 1 × w₁₂ + 3 × w₂₂<br>dX = Wᵀ dZ","W 的第一列收集了从 x₁ 出发的两个权重。转置后，这一列变成第一行，正好与 dZ 做点积。"],["7.4　批量反向传播，循环里的加号在累加什么？","i 遍历输出，j 遍历输入，k 遍历样本，梯度数组从零开始。前向传播时每列都加同一个 b。反向传播时权重和偏置都沿样本求和，输入梯度则沿输出求和。","=dWᵢⱼ = ∑ₖ dZᵢₖ Xⱼₖ　　 dbᵢ = ∑ₖ dZᵢₖ<br>dXⱼₖ = ∑ᵢ Wᵢⱼ dZᵢₖ","回到第 5.3 节的 32 张图。核对矩阵相乘时消去的那个维度。","=dZ　500 × 32<br>dW　(500 × 32) (32 × 1,000) → 500 × 1,000<br>db　逐行把 32 个数相加 → 500 × 1<br>dX　(1,000 × 500) (500 × 32) → 1,000 × 32","若损失已经取了平均，dZ 就包含 1/32。求出 dW 和 db 后无需再除一次。","课堂自查　能否说清梯度的形状、路径相加、转置的由来、输入梯度的用途，以及一批样本如何一起求导？"],["7.5　输入不用更新，为什么还要求 dX？","第二层的输入 h 是第一层的输出。第二层算出的输入梯度 dh 要传给第一层。看一个带 1/2 系数的例子，取 x = 2、w₁ = 3、w₂ = 4、y = 20。","=h = w₁x = 6，ŷ = w₂h = 24<br>L = (ŷ − y)² / 2 = 8，∂L/∂ŷ = 4","在 ŷ = w₂h 处分成两路。求 w₂ 的梯度时乘 h，求 h 的梯度时乘 w₂。","=∂L/∂w₂ = 4 × 6 = 24，留在第二层<br>∂L/∂h = 4 × 4 = 16，传给第一层<br>∂L/∂w₁ = 16 × 2 = 32","每层的 backward 保存 dW 和 db，返回 dX。若只留下 24，第一层就收不到 16。多层网络从最后一层依次往前传，直到算完第一层的参数梯度。若原图固定，就可以在这里停下。","=dh2 = layer3.backward(dy)<br>dh1 = layer2.backward(dh2)<br>layer1.backward(dh1)"],["7.6　两个样本怎样共用一组权重？","先取 ŷ = wx、w = 2，单样本损失为 (wx − y)² / 2。A (1, 4) 的梯度为 (2 − 4) × 1 = −2，B (3, 5) 的梯度为 (6 − 5) × 3 = 3。","=平均梯度 = (−2 + 3) / 2 = 0.5<br>新权重 = 2 − 0.1 × 0.5 = 1.95","再看矩阵例子。左列是 A，右列是 B。已知下面的 X 和 dZ，分别算出两个样本的权重梯度再相加。","=X = [[1, 3], [2, 1]]，dZ = [[1, −1], [3, 1]]<br>dW = [[1, 2], [3, 6]] + [[−3, −1], [3, 1]]<br>　　 = [[−2, 1], [6, 7]]<br>db = (1 − 1, 3 + 1)ᵀ = (0, 4)ᵀ","取 W = [[2, 1], [1, 2]]，两个样本的输入梯度各保留一列。","=dX = Wᵀ dZ = [[5, −1], [7, 1]]","比较左上角。dW₁₁ = 1 × 1 + (−1) × 3，合并两个样本。dX₁₁ = 2 × 1 + 1 × 3，合并 A 内的两条输出路径。"],["7.7　梯度消失与梯度爆炸 · 百层网络五问（待答）","设网络共有 100 层，每层只有一个神经元，没有偏置和激活函数，每层的权重都是 0.5。","=h₁ = 0.5x，h₂ = 0.5h₁，…，h₁₀₀ = 0.5h₉₉<br>∂L/∂h₁₀₀ = 1","① 往回走一层，∂L/∂h₉₉ 是多少？","② 再往回走一层，∂L/∂h₉₈ 是多少？","③ 一直传到第一层，∂L/∂h₁ 是多少？","④ 若 x = 1，第一层权重还能得到有效更新吗？","⑤ 若把每层的权重都改为 2，会发生什么？","反向传播复习　3Blue1Brown《直观理解反向传播》《反向传播的微积分原理》，以及望舒同学《神经网络反向传播算法（手算）》。"]],"code":"#include <iostream>\nusing namespace std;\n\nint main() {\n    const double X[2][2] = {{1, 3}, {2, 1}};\n    const double W[2][2] = {{2, 1}, {1, 2}};\n    const double dZ[2][2] = {{1, -1}, {3, 1}};\n    double dW[2][2]{}, db[2]{}, dX[2][2]{};\n    for (int k = 0; k < 2; ++k) { // 样本\n        for (int i = 0; i < 2; ++i) { // 输出\n            db[i] += dZ[i][k];\n            for (int j = 0; j < 2; ++j) { // 输入\n                dW[i][j] += dZ[i][k] * X[j][k];\n                dX[j][k] += W[i][j] * dZ[i][k];\n            }\n        }\n    }\n    for (int i = 0; i < 2; ++i) {\n        cout << dW[i][0] << \" \" << dW[i][1] << \" | \"\n             << db[i] << \" | \"\n             << dX[i][0] << \" \" << dX[i][1] << '\\n';\n    }\n}","out":"每行依次输出 dW 的一行、db 的一个分量和 dX 的一行。第一行为 −2 1 | 0 | 5 −1，第二行为 6 7 | 4 | 7 1。","quiz":[["第二层算出 dh = 16，应该把它传给谁？",["第一层的 backward","第二层的偏置","直接用它覆盖 h"],0,"h 是第一层的输出，第一层需要 dh 才能求自己的参数梯度。"],["在第 7.6 节的例子里，dZ 的第一行为 1、−1。共享偏置的第一个梯度是多少？",["1","0","−1"],1,"两个位置加过同一个偏置，反传时对这两个位置求和。"],["若 dZ 已经包含平均损失的 1/32，算完 dW 后怎样处理？",["再除以 32","乘以 32","保留结果"],2,"平均系数在 dZ 中已经计入。"]]}];
 
 ;
 
@@ -661,9 +716,10 @@ function back(){
 function matrix(){
  const box=(tag,r,c,h,w,col)=>'<div class="unitbox"><span class="boxpic" style="width:'+w+'px;height:'+h+'px;'+col+'">'+tag+'</span><b>'+r+' × '+c+'</b></div>';
  const a='background-color:#b2eee7;color:#006457;border-color:#61cbb9',b='background-color:#ffe1bb;border-color:#ecbb81;color:#8b501c',c='background-color:#bddeff;border-color:#87c0fa;color:#22488e';
- const w=({1:20,8:32,32:51,128:72})[batch];
+ const w=({1:20,8:32,32:51,128:72,1024:90})[batch];
  $('#shapes').innerHTML=box('W','500','1,000',75,81,'')+'<span>×</span>'+box('X','1,000',batch,120,w,a)+'<span>+</span>'+box('b','500',1,75,21,b)+'<span>=</span>'+box('Z','500',batch,75,w,c);
  $('#shapeinfo').textContent='输出共 '+(500*batch).toLocaleString('en-US')+' 个值。'+(batch>1?'每个神经元将自己的偏置加到该行的 '+batch+' 个输出上。':'每个神经元对一张图片给出一个值，加一次自己的偏置。');
+ $('#shapeinfo').textContent+=' 本批 WX 需要 '+(500*1000*batch).toLocaleString('en-US')+' 次乘法。';
  $('#params').textContent='参数量 = 500 × (1,000 + 1'+(prelu?' + 1) = 501,000':') = 500,500');
 }
 function bind(sel,fn){
@@ -1038,8 +1094,57 @@ bind('#batch',(_,b)=>{batch=+b.dataset.size;matrix()});bind('#kind',i=>{prelu=i=
 })();
 ;
 
+;(()=>{
+ const control=$('#commonW');
+ function redraw(){
+  const w=+control.value,ga=2*(w-3),gb=4*(2*w-3),avg=(ga+gb)/2;
+  rangePaint(control);$('#commonVal').textContent=fmt(w);
+  $('#forces').innerHTML=[['A　预测 '+fmt(w),ga],['B　预测 '+fmt(2*w),gb],['平均损失',avg]].map(([s,g])=>{
+   const width=Math.abs(g)*50/16;
+   return '<div><div class="forceLine"><b>'+s+'</b><span>梯度 '+fmt(g)+'　'+(g>0?'← 减小 w':g<0?'增大 w →':'原地不动')+'</span></div><div class="forceBar"><i class="'+(g>0?'left':'')+'" style="width:'+width+'%;left:'+(g>0?50-width:50)+'%"></i></div></div>';
+  }).join('');
+  $('#gradMean').innerHTML='平均梯度 = ('+fmt(ga)+' + ('+fmt(gb)+')) / 2 = '+fmt(avg)+'<br>η = 0.1 时，下一步 w = '+fmt(w)+' − 0.1 × ('+fmt(avg)+') = '+fmt(w-.1*avg);
+ }
+ control.oninput=redraw;
+ $$('#presets button').forEach(el=>el.onclick=()=>{control.value=el.dataset.w;redraw()});
+ redraw();
+})();
+;(()=>{
+ const X=[[1,3],[2,1]],W=[[2,1],[1,2]],D=[[1,-1],[3,1]];
+ const trans=a=>a[0].map((_,j)=>a.map(row=>row[j]));
+ const digits='₁₂',num=x=>x<0?'('+fmt(x)+')':fmt(x);
+ let kind=0,r=0,c=0;
+ function display(restore=false){
+  const [left,right,label1,label2,label,explain]=[
+   [D,trans(X),'dZ','Xᵀ','dW','按样本相加。绿色来自图 A，橙色来自图 B。两张图共用这个权重。'],
+   [D,null,'dZ','','db','按样本相加。前向时每张图都加上同一个偏置，反向时把这一行的两项加起来。'],
+   [trans(W),D,'Wᵀ','dZ','dX','只看图 '+(c?'B':'A')+'。绿色经过第一个输出，橙色经过第二个输出。另一张图保留在另一列。']
+  ][kind];
+  const term=(i,j,k)=>left[i][k]*(right?right[k][j]:1);
+  const result=left.map((_,i)=>(right?right[0]:[0]).map((_,j)=>term(i,j,0)+term(i,j,1)));
+  function grid(name,a,role){
+   const body=a.map((row,i)=>row.map((v,j)=>{
+    if(role===2)return '<button aria-label="'+name+' 第 '+(i+1)+' 行第 '+(j+1)+' 列 '+fmt(v)+'" aria-pressed="'+(r===i&&c===j)+'" data-row="'+i+'" data-col="'+j+'">'+fmt(v)+'</button>';
+    const hot=role===0?i===r:j===c;
+    return '<span class="'+(hot?((role===0?j:i)?'termB':'termA'):'')+'">'+fmt(v)+'</span>';
+   }).join('')).join('');
+   return '<div class="gradGroup"><small>'+name+'</small><div class="gradArray '+(a[0].length===1?'one':'')+'">'+body+'</div></div>';
+  }
+  $('#gradMatrices').innerHTML=grid(label1,left,0)+(right?'×'+grid(label2,right,1):'逐行求和')+' = '+grid(label,result,2);
+  const parts=[0,1].map(k=>'<span class="'+(k?'termB':'termA')+'">'+num(left[r][k])+(right?' × '+num(right[k][c]):'')+'</span>');
+  $('#gradCalc').innerHTML=label+digits[r]+(right?digits[c]:'')+' = '+parts.join(' + ')+' = '+fmt(result[r][c]);
+  $('#gradAxis').textContent=explain;
+  if(restore)$('#gradMatrices button[aria-pressed=true]').focus({preventScroll:true});
+ }
+ $('#gradMatrices').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  r=+b.dataset.row;c=+b.dataset.col;display(true);
+ };
+ bind('#gradPick',i=>{kind=i;r=c=0;display()});display();
+})();
+
 let stars=new Set(read('favorites',[])),passed=new Set(read('passed',[]));
-const labels=['第 1 章','第 2 章','第 3 章','第 4 章','第 5 章'];
+const labels=titles.map((_,i)=>'第 '+(i+1)+' 章');
 const addr=(c,m=0)=>'#ch'+(c+1)+'/'+tabIDs[m];
 const closeMenu=()=>{ $('#sidebar').classList.remove('open');$('#shade').classList.remove('open');$('#mobile').setAttribute('aria-expanded','false')};
 $('#shade').onclick=closeMenu;
@@ -1047,8 +1152,8 @@ $('#mobile').onclick=()=>{$('#sidebar').classList.add('open');$('#shade').classL
 function decorate(){ $$('[data-i]').forEach(el=>{el.outerHTML=icon(el.dataset.i)})}
 function nav(){
  $('#chapters').innerHTML=titles.map((t,i)=>'<a href="'+addr(i)+'" class="sideitem '+(i===chapter?'active':'')+'" '+(i===chapter?'aria-current="page"':'')+'>'+icon(navIcons[i])+t+(passed.has(i)?'<span class="tick" title="自测通过">'+icon('check')+'</span>':'')+'</a>').join('');
- $('#done').textContent=passed.size+' / 5 章';
- $('.progress span').style.width=passed.size*20+'%';
+ $('#done').textContent=passed.size+' / '+titles.length+' 章';
+ $('.progress span').style.width=passed.size*100/titles.length+'%';
  const f=stars.has(chapter);
  $('#fav').classList.toggle('marked',f);$('#fav').setAttribute('aria-pressed',f);
  $('#fav').setAttribute('aria-label',f?'取消收藏':'收藏本章');$('#fav').title=f?'取消收藏':'收藏本章';
@@ -1090,7 +1195,7 @@ function quiz(d){
 }
 function render(){
  $('#gd-bowl-lab').stopMotion?.();
- const m=location.hash.match(/^#ch([1-5])\/(lab|notes|code|test)$/);
+ const match=location.hash.match(/^#ch([1-9]\d*)\/(lab|notes|code|test)$/); const m=match && +match[1]<=titles.length ? match : null;
  chapter=m?Number(m[1])-1:2;mode=m?tabIDs.indexOf(m[2]):0;
  nav();closeMenu();
  $('h1').textContent=titles[chapter];document.title=titles[chapter]+' · AI 学习与科研笔记';
